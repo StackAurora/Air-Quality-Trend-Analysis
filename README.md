@@ -64,3 +64,68 @@ This architecture enables scalability, security, and clear separation of concern
 - **Backend:** FastAPI (Python), Uvicorn  
 - **Database:** MySQL, SQLAlchemy  
 - **AI / Analytics:** SARIMAX, LLM (Ollama / Gemma), Agent Planning  
+- **Security:** JWT, bcrypt  
+- **Reporting:** ReportLab (PDF generation)
+
+---
+
+## 🧠 Responsible AI Practices
+
+- **Fairness:** Multi-source aggregation to reduce sensor bias  
+- **Explainability:** Interpretable SARIMAX models + execution traces  
+- **Transparency:** Visible data sources, KPIs, and agent steps  
+- **Privacy:** No personal location tracking; secure credential handling  
+
+
+![AirSense Landing Page](https://github.com/dyneth02/Air-Quality-Trends-Analysis-Project/blob/main/screenshots/Screenshot%202025-12-17%20025126.png)
+
+![AirSense Forecasting Page](https://github.com/dyneth02/Air-Quality-Trends-Analysis-Project/blob/main/screenshots/Screenshot%202025-12-17%20025447.png)
+
+![AirSense City Analysis Page 1](https://github.com/dyneth02/Air-Quality-Trends-Analysis-Project/blob/main/screenshots/Screenshot%202025-12-17%20025247.png)
+
+![AirSense City Analysis Page 2](https://github.com/dyneth02/Air-Quality-Trends-Analysis-Project/blob/main/screenshots/Screenshot%202025-12-17%20025302.png)
+
+![AirSense Forecasting Report Page 1](https://github.com/dyneth02/Air-Quality-Trends-Analysis-Project/blob/main/screenshots/Screenshot%202025-12-17%20025501.png)
+
+![AirSense Forecasting Report Page 2](https://github.com/dyneth02/Air-Quality-Trends-Analysis-Project/blob/main/screenshots/Screenshot%202025-12-17%20025522.png)
+
+![AirSense Forecasting Report Page 3](https://github.com/dyneth02/Air-Quality-Trends-Analysis-Project/blob/main/screenshots/Screenshot%202025-12-17%20025532.png)
+
+---
+
+## 👥 Team & Leadership
+
+**Team Leader & Full-Stack Integration Architect:**  
+Hirusha D G A D (IT23183018)
+
+Key contributions include:
+- AI forecasting engine & backtesting
+- LLM agent design and orchestration
+- Authentication & tier enforcement
+- System-wide integration and documentation leadership
+
+(Full contribution breakdown available in the final report) :contentReference[oaicite:2]{index=2}.
+
+---
+
+## 🎯 Academic Context
+
+- **Institution:** Sri Lanka Institute of Information Technology (SLIIT)  
+- **Module:** IT3041 – Information Retrieval and Web Analytics  
+- **Year:** 2025  
+- **Project Type:** Group Project (Industry-oriented system)
+
+---
+
+## 📌 Future Enhancements
+
+- Real-time alerts for pollution thresholds
+- Additional data sources & ML models
+- Extended agent reasoning capabilities
+- Cloud deployment and CI/CD pipelines
+
+---
+
+## 📜 License
+
+This project is released for **academic and learning purposes**.
