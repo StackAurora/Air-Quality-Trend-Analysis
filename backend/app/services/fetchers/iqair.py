@@ -51,3 +51,56 @@ def fetch_iqair(city: str, start: date, end: date, lat: float = None, lon: float
             # Example selectors (subject to change):
             for card in soup.select('[data-testid="history"] [data-testid="hour"]'):
                 ts_text = card.get("data-time") or card.get_text(" ")
+                pm25 = None
+                pm10 = None
+                for pollutant in card.select('[data-testid="pollutant"]'):
+                    label = pollutant.get_text(" ").lower()
+                    val_text = pollutant.find("span")
+                    val = None
+                    if val_text:
+                        try:
+                            val = float(val_text.get_text(strip=True))
+                        except Exception:
+                            val = None
+                    if "pm2.5" in label:
+                        pm25 = val
+                    elif "pm10" in label:
+                        pm10 = val
+                candidates.append((ts_text, pm25, pm10))
+        except Exception:
+            pass
+
+        if not candidates:
+            # parse current
+            try:
+                now_block = soup.select_one('[data-testid="current"]')
+                if now_block:
+                    ts_text = now_block.get("data-time") or datetime.utcnow().isoformat()
+                    pm25 = None
+                    pm10 = None
+                    for pollutant in now_block.select('[data-testid="pollutant"]'):
+                        label = pollutant.get_text(" ").lower()
+                        val_tag = pollutant.find("span")
+                        val = None
+                        if val_tag:
+                            try:
+                                val = float(val_tag.get_text(strip=True))
+                            except Exception:
+                                val = None
+                        if "pm2.5" in label:
+                            pm25 = val
+                        elif "pm10" in label:
+                            pm10 = val
+                    candidates = [(ts_text, pm25, pm10)]
+            except Exception:
+                pass
+
+        for ts_text, pm25, pm10 in candidates:
+            ts = parse_ts(ts_text) or datetime.utcnow()
+            rows.append(make_row(ts=ts, city=city, latitude=lat, longitude=lon, pm25=pm25, pm10=pm10, source="iqair"))
+    except Exception as e:
+        logger.warning("fetch_iqair failed: %s", e)
+    return rows
+
+
+
