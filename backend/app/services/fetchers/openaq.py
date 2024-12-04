@@ -55,3 +55,59 @@ def fetch_openaq(city: str, start: date, end: date, lat: float = None, lon: floa
             params["parameter"] = param
             page = 1
             while True:
+                params["page"] = page
+                data = _req(f"{BASE_URL}/measurements", params)
+                if not data or "results" not in data:
+                    break
+                res = data["results"]
+                if not res:
+                    break
+                merged.extend(res)
+                if len(res) < params["limit"]:
+                    break
+                page += 1
+            return merged
+
+        pm25_res = fetch_param("pm25")
+        pm10_res = fetch_param("pm10")
+
+        # Index by hour timestamp
+        by_ts: Dict[str, Dict[str, Any]] = {}
+
+        def add_values(items, key):
+            for it in items:
+                ts = parse_ts(it.get("date", {}).get("utc")) or parse_ts(it.get("date", {}).get("local"))
+                if not ts:
+                    continue
+                ts_hr = ts.replace(minute=0, second=0, microsecond=0)
+                k = ts_hr.strftime("%Y-%m-%d %H:00:00")
+                ent = by_ts.setdefault(k, {"lat": it.get("coordinates", {}).get("latitude"),
+                                           "lon": it.get("coordinates", {}).get("longitude")})
+                val = it.get("value")
+                try:
+                    ent[key] = float(val)
+                except Exception:
+                    pass
+
+        add_values(pm25_res, "pm25")
+        add_values(pm10_res, "pm10")
+
+        for k, ent in by_ts.items():
+            ts_dt = parse_ts(k) or datetime.utcnow()
+            rows.append(
+                make_row(
+                    ts=ts_dt,
+                    city=city,
+                    latitude=ent.get("lat"),
+                    longitude=ent.get("lon"),
+                    pm25=ent.get("pm25"),
+                    pm10=ent.get("pm10"),
+                    source="openaq",
+                )
+            )
+    except Exception as e:
+        logger.warning("fetch_openaq failed: %s", e)
+    return rows
+
+
+
