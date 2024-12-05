@@ -74,3 +74,79 @@ def upsert_rows(db: Session, rows: list[dict]) -> int:
         for r in rows:
             db.execute(upd_sql, r)
         db.commit()
+        return len(rows)
+    except Exception:
+        db.rollback()
+        return 0
+
+def _collect_and_upsert(db: Session, city: str, days: int, sources: list[str] | None):
+    from .geocode import get_coords_for_city
+    from .fetchers.openaq import fetch_openaq
+    from .fetchers.iqair import fetch_iqair
+    from .fetchers.waqi import fetch_waqi
+    from .fetchers.normalize import make_row, parse_ts
+    from .aggregate import combine_by_timestamp
+    lat, lon = get_coords_for_city(db, city)
+
+    # use datetime today instead of just date
+    end = datetime.utcnow().date()   # or datetime.now().date()
+    start = end - timedelta(days=days)
+
+    data = fetch_open_meteo(lat, lon, start.isoformat(), end.isoformat())
+    rows_open_meteo = flatten_rows(city, lat, lon, data)
+
+    # Toggle additional sources via SOURCES_ENABLED (comma-separated)
+    enabled_env = os.getenv('SOURCES_ENABLED', '').lower()
+    enabled_set = set([s.strip() for s in enabled_env.split(',') if s.strip()])
+    if sources:
+        enabled_set = set([s.strip().lower() for s in sources if s and isinstance(s, str)])
+
+    src_rows = {
+        'open-meteo': rows_open_meteo
+    }
+
+    # Fetch from OpenAQ
+    if not enabled_set or 'openaq' in enabled_set:
+        try:
+            src_rows['openaq'] = fetch_openaq(city, start, end, lat, lon)
+        except Exception:
+            src_rows['openaq'] = []
+
+    # Fetch from IQAir (HTML)
+    if not enabled_set or 'iqair' in enabled_set:
+        try:
+            src_rows['iqair'] = fetch_iqair(city, start, end, lat, lon)
+        except Exception:
+            src_rows['iqair'] = []
+
+    # Fetch from WAQI (API if token present, else HTML)
+    if not enabled_set or 'waqi' in enabled_set:
+        try:
+            token = os.getenv('WAQI_TOKEN')
+            src_rows['waqi'] = fetch_waqi(city, start, end, lat, lon, token)
+        except Exception:
+            src_rows['waqi'] = []
+
+    # Aggregate combined signal
+    agg_rows = combine_by_timestamp(city, lat, lon, src_rows.get('openaq', []), src_rows.get('iqair', []), src_rows.get('waqi', []), src_rows.get('open-meteo', []))
+
+    # Only save aggregated data, not individual source data
+    counts: dict[str, int] = {}
+    # Count individual sources for reporting but don't save them
+    for k, v in src_rows.items():
+        counts[k] = len(v) if v else 0
+    
+    # Only save the aggregated data to database
+    counts['aggregated'] = upsert_rows(db, agg_rows) if agg_rows else 0
+
+    return counts, (lat, lon)
+
+
+def ensure_window_for_city(db: Session, city: str, days: int, sources: list[str] | None = None):
+    counts, coords = _collect_and_upsert(db, city, days, sources)
+    total = sum(counts.values())
+    return total, coords
+
+
+def ensure_window_for_city_with_counts(db: Session, city: str, days: int, sources: list[str] | None = None):
+    return _collect_and_upsert(db, city, days, sources)
