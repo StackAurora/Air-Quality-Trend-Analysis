@@ -240,3 +240,64 @@ def backtest_roll(
             model = Prophet(
                 daily_seasonality=True,
                 weekly_seasonality=True,
+                yearly_seasonality=False,
+                changepoint_prior_scale=0.05,
+                seasonality_prior_scale=10.0,
+                seasonality_mode='additive',
+                interval_width=0.80,
+            )
+            model.add_seasonality(name='hourly', period=24, fourier_order=8)
+
+            # Suppress Prophet's verbose logging
+            with suppress_stdout_stderr():
+                model.fit(train_df)
+
+            # Forecast
+            future = model.make_future_dataframe(periods=horizon_hours, freq='H')
+            forecast = model.predict(future)
+            fc = forecast.tail(horizon_hours)['yhat']
+
+            # Get true values
+            true = y.iloc[cut:cut + horizon_hours]
+
+            # Align lengths (edge cases)
+            n = min(len(fc), len(true))
+            preds.extend(fc.iloc[:n].values)
+            trues.extend(true.iloc[:n].values)
+
+            logger.info(f"Backtest checkpoint {i+1}/{len(checkpoints)} completed for {city}")
+
+        except Exception as e:
+            logger.warning(f"Backtest checkpoint {i+1} failed for {city}: {e}")
+            continue
+
+    if not preds or not trues:
+        raise ValueError(f"Backtest failed: no valid predictions generated for {city}")
+
+    # Compute metrics
+    mae = float(mean_absolute_error(trues, preds))
+    rmse = float(np.sqrt(mean_squared_error(trues, preds)))
+
+    return {
+        "city": city,
+        "days": days,
+        "horizon_hours": horizon_hours,
+        "mae": mae,
+        "rmse": rmse,
+        "n_checkpoints": len(checkpoints),
+        "n_predictions": len(preds)
+    }
+
+def forecast_cities(
+        db: Session,
+        cities: list[str],
+        horizon_days: int = 7,
+        train_days: int = 30,
+        use_cache: bool = True,
+):
+    """
+    Runs forecast_city for each city and returns a dict { city -> series }.
+    Also returns a small summary (mean predicted pm25 per city) to pick best/worst.
+
+    Args:
+        db: Database session
