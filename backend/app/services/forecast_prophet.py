@@ -59,3 +59,63 @@ def train_prophet(df: pd.DataFrame) -> Prophet:
     - Changepoint prior scale: controls flexibility (0.05 = moderate)
     - Seasonality prior scale: controls seasonality strength (10.0 = default)
     """
+
+    # Prepare data in Prophet format
+    prophet_df = pd.DataFrame({
+        'ds': df.index,
+        'y': df['pm25'].astype(float)
+    })
+
+    # Remove any NaN values
+    prophet_df = prophet_df.dropna()
+
+    # Initialize Prophet model with appropriate settings for hourly data
+    model = Prophet(
+        daily_seasonality=True,      # Capture daily patterns
+        weekly_seasonality=True,     # Capture weekly patterns
+        yearly_seasonality=False,    # Disable yearly (usually not enough data)
+        changepoint_prior_scale=0.05,  # Moderate flexibility for trend changes
+        seasonality_prior_scale=10.0,  # Default seasonality strength
+        seasonality_mode='additive',   # Additive seasonality (can use 'multiplicative' if needed)
+        interval_width=0.80,          # 80% confidence intervals (matches SARIMAX version)
+    )
+
+    # Add hourly seasonality explicitly (Prophet doesn't add this by default)
+    # Fourier order of 8 captures complex hourly patterns
+    model.add_seasonality(
+        name='hourly',
+        period=24,
+        fourier_order=8
+    )
+
+    return model
+
+def fit_and_save_model(db: Session, city: str, train_days: int = 30) -> str:
+    """
+    Fit Prophet model on training data and save to disk.
+
+    Args:
+        db: Database session
+        city: City name
+        train_days: Number of days to use for training (default: 30)
+
+    Returns:
+        Path to saved model file
+    """
+    df = _load_series(db, city, days=train_days)
+
+    # Prepare Prophet DataFrame
+    prophet_df = pd.DataFrame({
+        'ds': df.index,
+        'y': df['pm25'].astype(float)
+    }).dropna()
+
+    # Initialize and fit model
+    model = train_prophet(df)
+    model.fit(prophet_df)
+
+    # Save fitted model
+    path = _model_path(city)
+    dump(model, path)
+    logger.info(f"Prophet model saved for {city} at {path}")
+
