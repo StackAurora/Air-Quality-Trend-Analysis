@@ -56,3 +56,60 @@ def train_sarimax(df: pd.DataFrame) -> SARIMAX:
     order = (1, 1, 1)
     seasonal_order = (1, 0, 1, 24)  # daily seasonality is often present; weekly = 168 if you have lots of data
     # If you have >= 14 days, consider (1,0,1,24) or (1,0,1,168); (24) is lighter.
+    model = SARIMAX(y, order=order, seasonal_order=seasonal_order, enforce_stationarity=False, enforce_invertibility=False)
+    return model
+
+def fit_and_save_model(db: Session, city: str, train_days: int = 30) -> str:
+    df = _load_series(db, city, days=train_days)
+    model = train_sarimax(df)
+    result = model.fit(disp=False)
+    path = _model_path(city)
+    dump(result, path)
+    return path
+
+def forecast_city(db: Session, city: str, horizon_days: int = 7, train_days: int = 30, use_cache: bool = True):
+    """Fit (or load) a SARIMAX model and forecast H days ahead with CIs."""
+    path = _model_path(city)
+    result = None
+
+    if use_cache and os.path.exists(path):
+        try:
+            result = load(path)
+        except Exception:
+            result = None
+
+    if result is None:
+        # (Re)train
+        df = _load_series(db, city, days=train_days)
+        model = train_sarimax(df)
+        result = model.fit(disp=False)
+        dump(result, path)
+
+    steps = int(horizon_days * 24)
+    pred = result.get_forecast(steps=steps)
+    mean = pred.predicted_mean
+    ci = pred.conf_int(alpha=0.2)  # 80% CI looks good for charts; change if you like (95% => alpha=0.05)
+
+    out = []
+    for ts, yhat in mean.items():
+        low = float(ci.loc[ts].iloc[0])
+        high = float(ci.loc[ts].iloc[1])
+        out.append({
+            "ts": ts.strftime("%Y-%m-%d %H:%M:%S"),
+            "yhat": float(yhat),
+            "yhat_lower": low,
+            "yhat_upper": high
+        })
+    return {"city": city, "horizon_hours": steps, "series": out}
+
+def backtest_roll(db: Session, city: str, days: int = 30, horizon_hours: int = 24):
+    """
+    Simple rolling-origin backtest: walk forward, forecast H hours, compute MAE/RMSE.
+    Useful for a quick slide proving validity.
+    """
+    df = _load_series(db, city, days=days)
+    y = df["pm25"].astype(float)
+    # choose checkpoints every 24 hours to keep it fast
+    checkpoints = list(range(24*7, len(y) - horizon_hours, 24))
+    preds, trues = [], []
+
