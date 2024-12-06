@@ -180,3 +180,63 @@ def forecast_city(
 
     # Extract only future predictions (not historical)
     forecast_future = forecast.tail(steps)
+
+    # Format output
+    out = []
+    for _, row in forecast_future.iterrows():
+        out.append({
+            "ts": row['ds'].strftime("%Y-%m-%d %H:%M:%S"),
+            "yhat": float(row['yhat']),
+            "yhat_lower": float(row['yhat_lower']),
+            "yhat_upper": float(row['yhat_upper'])
+        })
+
+    return {
+        "city": city,
+        "horizon_hours": steps,
+        "series": out
+    }
+
+def backtest_roll(
+        db: Session,
+        city: str,
+        days: int = 30,
+        horizon_hours: int = 24
+):
+    """
+    Simple rolling-origin backtest: walk forward, forecast H hours, compute MAE/RMSE.
+
+    Args:
+        db: Database session
+        city: City name
+        days: Total days of data to use for backtesting
+        horizon_hours: Forecast horizon in hours
+
+    Returns:
+        Dict with city, days, horizon_hours, mae, and rmse
+    """
+    df = _load_series(db, city, days=days)
+    y = df["pm25"].astype(float).dropna()
+
+    # Choose checkpoints every 24 hours to keep it fast
+    min_train = 24 * 7  # Minimum 7 days training
+    checkpoints = list(range(min_train, len(y) - horizon_hours, 24))
+
+    if not checkpoints:
+        raise ValueError(f"Not enough data for backtesting. Need at least {min_train + horizon_hours} hours")
+
+    preds, trues = [], []
+
+    for i, cut in enumerate(checkpoints):
+        try:
+            # Prepare training data
+            train_y = y.iloc[:cut]
+            train_df = pd.DataFrame({
+                'ds': train_y.index,
+                'y': train_y.values
+            })
+
+            # Train model
+            model = Prophet(
+                daily_seasonality=True,
+                weekly_seasonality=True,
