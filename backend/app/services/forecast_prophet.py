@@ -119,3 +119,64 @@ def fit_and_save_model(db: Session, city: str, train_days: int = 30) -> str:
     dump(model, path)
     logger.info(f"Prophet model saved for {city} at {path}")
 
+    return path
+
+def forecast_city(
+        db: Session,
+        city: str,
+        horizon_days: int = 7,
+        train_days: int = 30,
+        use_cache: bool = True
+):
+    """
+    Fit (or load) a Prophet model and forecast H days ahead with confidence intervals.
+
+    Args:
+        db: Database session
+        city: City name
+        horizon_days: Number of days to forecast ahead
+        train_days: Number of days to use for training
+        use_cache: Whether to use cached model if available
+
+    Returns:
+        Dict with city, horizon_hours, and forecast series
+    """
+    path = _model_path(city)
+    model = None
+
+    # Try to load cached model
+    if use_cache and os.path.exists(path):
+        try:
+            model = load(path)
+            logger.info(f"Loaded cached Prophet model for {city}")
+        except Exception as e:
+            logger.warning(f"Failed to load cached model for {city}: {e}")
+            model = None
+
+    # Train new model if cache miss or disabled
+    if model is None:
+        df = _load_series(db, city, days=train_days)
+
+        # Prepare Prophet DataFrame
+        prophet_df = pd.DataFrame({
+            'ds': df.index,
+            'y': df['pm25'].astype(float)
+        }).dropna()
+
+        # Initialize and fit model
+        model = train_prophet(df)
+        model.fit(prophet_df)
+
+        # Save for future use
+        dump(model, path)
+        logger.info(f"Trained and saved new Prophet model for {city}")
+
+    # Generate future dataframe for forecasting
+    steps = int(horizon_days * 24)  # Convert days to hours
+    future = model.make_future_dataframe(periods=steps, freq='H')
+
+    # Make predictions
+    forecast = model.predict(future)
+
+    # Extract only future predictions (not historical)
+    forecast_future = forecast.tail(steps)
