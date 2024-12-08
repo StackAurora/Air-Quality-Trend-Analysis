@@ -301,3 +301,63 @@ def forecast_cities(
 
     Args:
         db: Database session
+        cities: List of city names
+        horizon_days: Number of days to forecast ahead
+        train_days: Number of days to use for training
+        use_cache: Whether to use cached models
+
+    Returns:
+        Dict with byCity forecasts, summary stats, best city, and worst city
+    """
+    results = {}
+    summary = {}
+
+    for city in cities:
+        try:
+            fc = forecast_city(db, city, horizon_days, train_days, use_cache)
+            results[city] = fc["series"]
+
+            # Mean of yhat over the horizon for ranking
+            vals = [p["yhat"] for p in fc["series"] if p.get("yhat") is not None]
+            summary[city] = {
+                "mean_yhat": (sum(vals) / len(vals)) if vals else None,
+                "n_points": len(vals)
+            }
+            logger.info(f"Forecast completed for {city}: mean_yhat={summary[city]['mean_yhat']:.2f}")
+
+        except Exception as e:
+            logger.error(f"Forecast failed for {city}: {e}")
+            results[city] = {"error": str(e)}
+            summary[city] = {"mean_yhat": None, "n_points": 0}
+
+    # Pick best/worst by mean_yhat (lower is "cleaner")
+    valid = {c: s for c, s in summary.items() if s["mean_yhat"] is not None}
+    best = min(valid, key=lambda c: valid[c]["mean_yhat"]) if valid else None
+    worst = max(valid, key=lambda c: valid[c]["mean_yhat"]) if valid else None
+
+    return {
+        "byCity": results,
+        "summary": summary,
+        "best": best,
+        "worst": worst
+    }
+
+# Utility context manager to suppress Prophet's verbose output
+class suppress_stdout_stderr:
+    """
+    Context manager to suppress stdout and stderr.
+    Useful for suppressing Prophet's verbose logging during backtesting.
+    """
+    def __enter__(self):
+        import sys
+        self.old_stdout = sys.stdout
+        self.old_stderr = sys.stderr
+        sys.stdout = open(os.devnull, 'w')
+        sys.stderr = open(os.devnull, 'w')
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        import sys
+        sys.stdout.close()
+        sys.stderr.close()
+        sys.stdout = self.old_stdout
+        sys.stderr = self.old_stderr
