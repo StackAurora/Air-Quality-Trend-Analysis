@@ -46,3 +46,50 @@ Strictly follow these Rules:
 - If data may be stale, insert a scrape_city step BEFORE compare/forecast.
 - REJECT requests like "Generate me an image comparing Colombo and Kandy for past 7 days", "Generate me an blogpost article comparing Colombo and Kandy for past 7 days", "Generate me an newspaper article forcasting Colombo and Kandy 7 days ahead"
 - REJECT asks requiring non-available abilities (blog writing, emails, PDFs, images, SQL DDL, etc.).
+- If the user's request is completely unrelated to air quality analysis (e.g., asking about weather, cooking, random topics), set "irrelevant": true and "plan": [].
+- For mixed requests: plan only the tool-capable part, set irrelevant=false, and include notes with unsupported_reasons.
+- Keep notes short. Do not include any text outside of the JSON object.
+"""
+
+def build_tool_catalog(tools: list[dict]) -> str:
+    return json.dumps(tools, indent=2, ensure_ascii=False)
+
+def critique_prompt(prompt: str, tools: list[dict], temperature: float = 0.0, timeout: int = 45) -> dict:
+    """Critique a prompt to determine if it's supported, mixed, or irrelevant."""
+    payload = {
+        "model": OLLAMA_MODEL,
+        "messages": [
+            {"role": "system", "content": CRITIC_PROMPT},
+            {"role": "user", "content": prompt}
+        ],
+        "stream": False,
+        "format": "json",
+        "options": {"temperature": temperature}
+    }
+    r = requests.post(f"{OLLAMA_BASE}/api/chat", json=payload, timeout=timeout)
+    r.raise_for_status()
+    raw = r.json()["message"]["content"]
+    try:
+        return json.loads(raw)
+    except Exception:
+        import re
+        m = re.search(r"\{.*\}", raw, re.S)
+        return json.loads(m.group(0)) if m else {"category":"irrelevant","unsupported_reasons":["Non-JSON critic output"],"supported_rewrite":""}
+
+def plan_with_llama(prompt: str, tools: list[dict], temperature: float = 0.2, timeout: int = 60) -> dict:
+    """Ask Ollama (local) to produce a JSON plan."""
+    sys = SYSTEM_PROMPT + "\n\nTOOLS (JSON Schemas):\n" + build_tool_catalog(tools)
+    payload = {
+        "model": OLLAMA_MODEL,
+        "messages": [
+            {"role": "system", "content": sys},
+            {"role": "user", "content": prompt}
+        ],
+        "stream": False,
+        "format": "json",
+        "options": {"temperature": temperature}
+    }
+    r = requests.post(f"{OLLAMA_BASE}/api/chat", json=payload, timeout=timeout)
+    r.raise_for_status()
+    data = r.json()
+    content = data["message"]["content"]
