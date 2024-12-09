@@ -93,3 +93,50 @@ def plan_with_llama(prompt: str, tools: list[dict], temperature: float = 0.2, ti
     r.raise_for_status()
     data = r.json()
     content = data["message"]["content"]
+
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError:
+        import re
+        m = re.search(r"\{.*\}", content, re.S)
+        if not m:
+            raise RuntimeError("LLM did not return JSON plan")
+        return json.loads(m.group(0))
+
+def plan_with_critic(prompt: str, tools: list[dict], temperature: float = 0.2, timeout: int = 60) -> dict:
+    """Two-stage planner: critique first, then plan if supported."""
+    critic = critique_prompt(prompt, tools)
+    cat = critic.get("category","irrelevant")
+    
+    if cat == "irrelevant":
+        return {
+            "plan": [], 
+            "notes": None, 
+            "irrelevant": True,
+            "reason": "Your request cannot be done with the available tools.",
+            "unsupported_reasons": critic.get("unsupported_reasons",[]),
+            "critic": critic
+        }
+    
+    # Use original prompt if supported, or rewritten prompt if mixed
+    use_prompt = prompt if cat == "supported" else critic.get("supported_rewrite") or prompt
+    
+    # Fall back to existing LLM planner
+    base = plan_with_llama(use_prompt, tools, temperature=temperature, timeout=timeout)
+    
+    # If mixed, carry reasons forward
+    if cat == "mixed":
+        base["unsupported_reasons"] = critic.get("unsupported_reasons",[])
+        note = base.get("notes") or ""
+        if base["unsupported_reasons"]:
+            base["notes"] = (note + (" | " if note else "") +
+                             "Unsupported: " + "; ".join(base["unsupported_reasons"]))
+    
+    base["critic"] = critic
+    return base
+
+def generate_llm_report(comparison_data, chart_data, cities, period_days, show_combined):
+    """
+    Generate LLM-powered comparison report using Gemma3:4b
+    """
+    
