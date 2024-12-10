@@ -187,3 +187,50 @@ JSON STRUCTURE TO FOLLOW:
     },
     "regionalPatternsAndTrends": {
       "description": "The data reveals [describe any patterns - seasonal variations, consistent poor performers, improving/declining trends]"
+    },
+    "protectiveRecommendations": {
+      "immediateActions": {
+        "highPM25Areas": "Limit outdoor activities, use N95 masks",
+        "indoorAirQuality": "Employ HEPA filters, maintain proper ventilation",
+        "vulnerableGroups": "Regular health monitoring, avoid peak pollution hours"
+      },
+      "longTermCommunityMeasures": [
+        "Enhanced public transportation systems",
+        "Green space development",
+        "Industrial emission controls",
+        "Public health awareness campaigns"
+      ]
+    },
+    "comparativeRiskAssessment": {
+      "description": "The analysis indicates that residents in [worst city] face approximately [X]% higher health risks compared to those in [best city], emphasizing the need for targeted interventions."
+    }
+  }
+}
+
+DATA INTERPRETATION GUIDELINES:
+- PM2.5 levels below 12 µg/m³: Good air quality
+- PM2.5 levels 12-35 µg/m³: Moderate air quality  
+- PM2.5 levels 35-55 µg/m³: Unhealthy for sensitive groups
+- PM2.5 levels above 55 µg/m³: Unhealthy for all populations
+- Calculate risk percentage: ((worst_city_pm25 - best_city_pm25) / best_city_pm25 * 100)
+
+Remember: Return ONLY the JSON object, no other text."""
+
+    # Prepare the data for the LLM
+    data_context = {
+        "comparison_data": comparison_data,
+        "chart_data": chart_data,
+        "cities": cities,
+        "period_days": period_days,
+        "show_combined": show_combined
+    }
+    
+    # Create the user prompt with the data
+    user_prompt = f"""Please analyze the following air quality comparison data and generate a comprehensive report:
+
+Cities analyzed: {', '.join(cities) if cities else 'N/A'}
+Analysis period: {period_days} days
+Best performing city: {comparison_data.get('best', 'N/A')}
+Worst performing city: {comparison_data.get('worst', 'N/A')}
+
+City statistics:
