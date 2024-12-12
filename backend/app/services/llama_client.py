@@ -234,3 +234,50 @@ Best performing city: {comparison_data.get('best', 'N/A')}
 Worst performing city: {comparison_data.get('worst', 'N/A')}
 
 City statistics:
+{json.dumps(comparison_data.get('byCity', {}), indent=2)}
+
+Please generate the structured report following the exact JSON format provided in the system prompt."""
+
+    payload = {
+        "model": OLLAMA_MODEL,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt}
+        ],
+        "stream": False,
+        "format": "json",
+        "options": {"temperature": 0.3}
+    }
+    
+    try:
+        r = requests.post(f"{OLLAMA_BASE}/api/chat", json=payload, timeout=120)
+        r.raise_for_status()
+        data = r.json()
+        content = data["message"]["content"]
+        
+        # Parse the JSON response
+        try:
+            return json.loads(content)
+        except json.JSONDecodeError:
+            # Try to extract JSON from the response
+            import re
+            m = re.search(r"\{.*\}", content, re.S)
+            if m:
+                return json.loads(m.group(0))
+            else:
+                raise RuntimeError("LLM did not return valid JSON")
+                
+    except requests.RequestException as e:
+        raise RuntimeError(f"Failed to communicate with LLM: {str(e)}")
+    except Exception as e:
+        raise RuntimeError(f"Failed to generate LLM report: {str(e)}")
+
+def generate_llm_forecast_report(forecast_data, chart_data, cities, horizon_days, train_days, show_ci, show_combined, selected_model):
+    """
+    Generate LLM-powered forecast report using Gemma3:4b
+    """
+    
+    SYSTEM_PROMPT = """You are an environmental health expert AI that generates structured air quality forecast reports. Your task is to analyze forecast data and return a comprehensive JSON report in the exact structure provided.
+
+CRITICAL REQUIREMENTS:
+1. You MUST return ONLY valid JSON - no additional text, explanations, or markdown
