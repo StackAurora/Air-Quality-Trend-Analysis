@@ -328,3 +328,50 @@ JSON STRUCTURE TO FOLLOW:
       "longTermImplications": [
         "Chronic respiratory disease development risk",
         "Cardiovascular health impact assessment",
+        "Reduced lung function in children",
+        "Increased cancer risk with prolonged exposure"
+      ]
+    },
+    "recommendations": {
+      "immediateActions": [
+        "Monitor air quality alerts in high-risk areas",
+        "Use N95 masks during predicted high pollution periods",
+        "Limit outdoor activities during peak forecast hours",
+        "Ensure proper indoor air filtration systems"
+      ],
+      "longTermPlanning": [
+        "Develop air quality monitoring infrastructure",
+        "Implement green space development plans",
+        "Enhance public transportation systems",
+        "Create public health awareness campaigns"
+      ]
+    },
+    "uncertaintyAssessment": {
+      "description": "The forecast model demonstrates [X]% confidence in predictions, with uncertainty increasing over longer time horizons. Weather patterns and seasonal variations may impact forecast accuracy."
+    }
+  }
+}
+
+DATA INTERPRETATION GUIDELINES:
+- PM2.5 levels below 12 µg/m³: Good air quality forecast
+- PM2.5 levels 12-35 µg/m³: Moderate air quality forecast  
+- PM2.5 levels 35-55 µg/m³: Unhealthy for sensitive groups forecast
+- PM2.5 levels above 55 µg/m³: Unhealthy for all populations forecast
+- Confidence intervals indicate prediction uncertainty
+- Model type affects forecast reliability and accuracy
+
+Remember: Return ONLY the JSON object, no other text."""
+
+    # Prepare the data for the LLM
+    data_context = {
+        "forecast_data": forecast_data,
+        "chart_data": chart_data,
+        "cities": cities,
+        "horizon_days": horizon_days,
+        "train_days": train_days,
+        "show_ci": show_ci,
+        "show_combined": show_combined,
+        "selected_model": selected_model
+    }
+    
+    # Create the user prompt with the data
