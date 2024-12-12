@@ -375,3 +375,50 @@ Remember: Return ONLY the JSON object, no other text."""
     }
     
     # Create the user prompt with the data
+    user_prompt = f"""Please analyze the following air quality forecast data and generate a comprehensive report:
+
+Cities forecasted: {', '.join(cities) if cities else 'N/A'}
+Forecast horizon: {horizon_days} days
+Training period: {train_days} days
+Model used: {selected_model}
+Best forecasted city: {forecast_data.get('best', 'N/A')}
+Challenging forecasted city: {forecast_data.get('worst', 'N/A')}
+
+Forecast statistics:
+{json.dumps(forecast_data.get('summary', {}), indent=2)}
+
+Please generate the structured report following the exact JSON format provided in the system prompt."""
+
+    payload = {
+        "model": OLLAMA_MODEL,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt}
+        ],
+        "stream": False,
+        "format": "json",
+        "options": {"temperature": 0.3}
+    }
+    
+    try:
+        r = requests.post(f"{OLLAMA_BASE}/api/chat", json=payload, timeout=120)
+        r.raise_for_status()
+        data = r.json()
+        content = data["message"]["content"]
+        
+        # Parse the JSON response
+        try:
+            return json.loads(content)
+        except json.JSONDecodeError:
+            # Try to extract JSON from the response
+            import re
+            m = re.search(r"\{.*\}", content, re.S)
+            if m:
+                return json.loads(m.group(0))
+            else:
+                raise RuntimeError("LLM did not return valid JSON")
+                
+    except requests.RequestException as e:
+        raise RuntimeError(f"Failed to communicate with LLM: {str(e)}")
+    except Exception as e:
+        raise RuntimeError(f"Failed to generate LLM forecast report: {str(e)}")
