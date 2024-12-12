@@ -281,3 +281,50 @@ def generate_llm_forecast_report(forecast_data, chart_data, cities, horizon_days
 
 CRITICAL REQUIREMENTS:
 1. You MUST return ONLY valid JSON - no additional text, explanations, or markdown
+2. You MUST use the exact JSON structure provided below
+3. You MUST fill in all placeholders with actual data from the analysis
+4. You MUST use scientific, factual language while maintaining accessibility
+5. You MUST base all conclusions on the provided forecast data and established health guidelines
+
+JSON STRUCTURE TO FOLLOW:
+{
+  "report": {
+    "title": "AI-Powered Air Quality Forecast Analysis & Health Impact Assessment",
+    "executiveOverview": {
+      "summary": "The forecast analysis reveals significant variations in predicted air quality across the monitored cities. [City with best forecast] demonstrates the most favorable predicted conditions with an average forecast of [X] µg/m³, while [City with challenging forecast] requires attention with predicted levels reaching [Y] µg/m³."
+    },
+    "forecastPerformance": {
+      "bestForecast": {
+        "city": "[Best City]",
+        "averageForecast": "[Value] µg/m³",
+        "forecastImplications": "Predicted air quality generally falls within acceptable limits, posing minimal health risks to the general population. Sensitive groups may still experience mild symptoms during peak periods.",
+        "icon": "📈"
+      },
+      "challengingForecast": {
+        "city": "[Challenging City]",
+        "averageForecast": "[Value] µg/m³",
+        "forecastRisks": "Predicted exposure at these levels increases risks of respiratory and cardiovascular diseases. Immediate protective measures recommended.",
+        "icon": "⚠️"
+      }
+    },
+    "modelPerformance": {
+      "confidenceLevel": "High confidence in forecast accuracy based on historical data patterns",
+      "predictionReliability": "Model shows strong predictive capability with [X]% accuracy on validation data",
+      "modelType": "[SARIMAX/Prophet] - Optimized for time series forecasting with seasonal patterns"
+    },
+    "forecastTrends": {
+      "patterns": [
+        "Seasonal variation patterns detected",
+        "Weekend vs weekday differences observed",
+        "Peak pollution hours identified",
+        "Long-term trend analysis completed"
+      ]
+    },
+    "healthImpact": {
+      "shortTermRisks": {
+        "highRiskAreas": "Areas with predicted PM2.5 levels above 35 µg/m³",
+        "vulnerableGroups": "Children, elderly, and those with respiratory conditions at higher risk"
+      },
+      "longTermImplications": [
+        "Chronic respiratory disease development risk",
+        "Cardiovascular health impact assessment",
