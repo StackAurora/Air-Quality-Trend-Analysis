@@ -57,3 +57,62 @@ def _metrics_table(metrics: Dict[str, Any]) -> Optional[Table]:
     t = Table(rows, hAlign='LEFT')
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#111827")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor(ACCENT)),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("BACKGROUND", (0, 1), (-1, -1), colors.whitesmoke),
+        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+    ]))
+    return t
+
+
+def _stats_table(stats: Dict[str, Any], report_type: Optional[str] = None) -> Optional[Table]:
+    if not stats:
+        return None
+    # Expect shape: { city: { mean_* or mean_yhat, min_*, max_*, n_points } }
+    header = ["City", "Mean (µg/m³)", "Range (µg/m³)", "Samples"]
+    rows = [header]
+    for city, vals in stats.items():
+        mean_val = vals.get("mean_pm25")
+        if mean_val is None:
+            mean_val = vals.get("mean_yhat")
+        min_v = vals.get("min_pm25")
+        max_v = vals.get("max_pm25")
+        n = vals.get("n_points")
+        rng = "-"
+        if min_v is not None or max_v is not None:
+            min_str = f"{min_v:.2f}" if isinstance(min_v, (int, float)) else "-"
+            max_str = f"{max_v:.2f}" if isinstance(max_v, (int, float)) else "-"
+            rng = f"{min_str} – {max_str}"
+        rows.append([
+            city,
+            f"{mean_val:.2f}" if isinstance(mean_val, (int, float)) else "-",
+            rng,
+            str(n) if n is not None else "-",
+        ])
+    t = Table(rows, hAlign='LEFT')
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#111827")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor(ACCENT)),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("BACKGROUND", (0, 1), (-1, -1), colors.whitesmoke),
+        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+    ]))
+    return t
+
+
+def make_report(payload: ReportIn) -> bytes:
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm)
+    styles = getSampleStyleSheet()
+    # Dark theme paragraph styles to better match UI
+    title_style = ParagraphStyle(
+        name="TitleDark",
+        parent=styles["Title"],
+        fontSize=22,
+        textColor=colors.HexColor(ACCENT),
+        spaceAfter=8,
+    )
+    h2_style = ParagraphStyle(
+        name="Heading2Dark",
+        parent=styles["Heading2"],
+        textColor=colors.HexColor(ACCENT),
