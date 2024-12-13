@@ -116,3 +116,62 @@ def make_report(payload: ReportIn) -> bytes:
         name="Heading2Dark",
         parent=styles["Heading2"],
         textColor=colors.HexColor(ACCENT),
+        spaceAfter=6,
+    )
+    h3_style = ParagraphStyle(
+        name="Heading3Dark",
+        parent=styles["Heading3"],
+        textColor=colors.HexColor(ACCENT),
+        spaceAfter=4,
+    )
+    normal_style = ParagraphStyle(
+        name="NormalDark",
+        parent=styles["Normal"],
+        textColor=colors.HexColor("#D1D5DB"),
+    )
+
+    # Spacing constants
+    SP_SMALL = 6
+    SP_MED = 12
+    SP_LARGE = 18
+
+    def separator():
+        return HRFlowable(width="100%", thickness=1, lineCap='round', color=colors.HexColor("#374151"), spaceBefore=SP_SMALL, spaceAfter=SP_SMALL)
+    story: List[Any] = []  # type: ignore
+
+    # Header
+    story.append(Paragraph("<para alignment='center'><b>AirSense</b></para>", title_style))
+    story.append(Spacer(1, SP_SMALL))
+
+    # Subtitle
+    subtitle = "Forecast Report" if payload.report_type == "forecast" else "City Comparison Report"
+    story.append(Paragraph(f"<para alignment='center'><b>{subtitle}</b></para>", h2_style))
+    story.append(separator())
+
+    # Timestamp and cities
+    ts_str = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    story.append(Paragraph(f"Generated: {ts_str}", normal_style))
+    story.append(Paragraph(f"Cities: {', '.join(payload.cities)}", normal_style))
+    story.append(Spacer(1, SP_MED))
+
+    # Metrics block
+    if payload.metrics:
+        story.append(Paragraph("<b>Metrics</b>", h3_style))
+        mt = _metrics_table(payload.metrics)
+        if mt:
+            story.append(mt)
+            story.append(Spacer(1, SP_MED))
+            story.append(separator())
+
+    # Stats block
+    if payload.stats:
+        story.append(Paragraph("<b>Key Stats</b>", h3_style))
+        # Forecast range fallback calculation if missing
+        if payload.report_type == "forecast":
+            try:
+                # Try to derive min/max from any available series in metrics or stats hints
+                # If not provided, leave as-is; frontend will now send ranges where possible
+                for city, vals in list(payload.stats.items()):  # type: ignore
+                    rng_text = vals.get("range") if isinstance(vals, dict) else None
+                    if rng_text:
+                        continue
