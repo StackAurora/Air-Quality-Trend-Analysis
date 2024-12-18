@@ -45,3 +45,50 @@ def mcp_list_tools():
 @router.post("/mcp/tools/call")
 def mcp_call_tool(call: dict, request: Request, plan: Plan = Depends(get_plan), db: Session = Depends(get_db)):
     name = call.get("name")
+    args = call.get("arguments", {})
+
+    if name == "scrape_city":
+        enforce_scrape(plan, args.get("days", 7))
+        inserted, (lat, lon) = ensure_window_for_city(db, args["city"], args.get("days", 7))
+        return {"ok": True, "result": {"city": args["city"], "days": args.get("days", 7), "inserted": inserted, "lat": lat, "lon": lon}}
+
+    if name == "compare_cities":
+        cities = args["cities"]; days = args.get("days", 7)
+        enforce_compare(plan, cities, days)
+        for c in cities: ensure_window_for_city(db, c, days)
+        return {"ok": True, "result": compare_logic(db, cities, days)}
+
+    if name == "forecast_city":
+        enforce_forecast(plan, args.get("horizonDays", 7), 1)
+        out = forecast_city(db, args["city"], args.get("horizonDays", 7), args.get("trainDays", 30), args.get("use_cache", True))
+        return {"ok": True, "result": out}
+
+    if name == "forecast_multi":
+        cities = args["cities"]
+        enforce_forecast(plan, args.get("horizonDays", 7), len(cities))
+        out = forecast_cities(db, cities, args.get("horizonDays", 7), args.get("trainDays", 30), args.get("use_cache", True))
+        return {"ok": True, "result": out}
+
+    raise HTTPException(404, f"Unknown tool: {name}")
+
+@router.post("/plan", response_model=AgentPlanOut)
+def agent_plan(payload: AgentPlanIn):
+    plan_obj = plan_with_llama(payload.prompt, TOOLS, temperature=0.2)
+    steps = [ToolStep(**step) for step in plan_obj.get("plan", [])]
+    return {
+        "plan": steps, 
+        "notes": plan_obj.get("notes"),
+        "irrelevant": plan_obj.get("irrelevant", False)
+    }
+
+def _execute_step(db: Session, plan: Plan, step: ToolStep):
+    name, args = step.name, (step.arguments or {})
+
+    if name == "scrape_city":
+        enforce_scrape(plan, args.get("days", 7))
+        inserted, (lat, lon) = ensure_window_for_city(db, args["city"], args.get("days", 7))
+        return {"tool": name, "ok": True, "args": args, "result": {"city": args["city"], "days": args.get("days", 7), "inserted": inserted, "lat": lat, "lon": lon}}
+
+    if name == "compare_cities":
+        cities = args["cities"]; days = args.get("days", 7)
+        enforce_compare(plan, cities, days)
