@@ -92,3 +92,49 @@ def _execute_step(db: Session, plan: Plan, step: ToolStep):
     if name == "compare_cities":
         cities = args["cities"]; days = args.get("days", 7)
         enforce_compare(plan, cities, days)
+        for c in cities: ensure_window_for_city(db, c, days)
+        res = compare_logic(db, cities, days)
+        return {"tool": name, "ok": True, "args": args, "result": res}
+
+    if name == "forecast_city":
+        enforce_forecast(plan, args.get("horizonDays", 7), 1)
+        res = forecast_city(db, args["city"], args.get("horizonDays", 7), args.get("trainDays", 30), args.get("use_cache", True))
+        return {"tool": name, "ok": True, "args": args, "result": res}
+
+    if name == "forecast_multi":
+        cities = args["cities"]
+        enforce_forecast(plan, args.get("horizonDays", 7), len(cities))
+        res = forecast_cities(db, cities, args.get("horizonDays", 7), args.get("trainDays", 30), args.get("use_cache", True))
+        return {"tool": name, "ok": True, "args": args, "result": res}
+
+    return {"tool": name, "ok": False, "args": args, "error": "Unknown tool"}
+
+@router.post("/execute", response_model=AgentExecOut)
+def agent_execute(payload: AgentExecIn, request: Request, plan: Plan = Depends(get_plan), db: Session = Depends(get_db)):
+    trace = []
+    steps: list[ToolStep] = []
+    last_ok = None
+
+    if payload.plan:
+        steps = [ToolStep(**s) if not isinstance(s, ToolStep) else s for s in payload.plan]
+    elif payload.prompt:
+        plan_obj = plan_with_llama(payload.prompt, TOOLS, temperature=0.2)
+        steps = [ToolStep(**step) for step in plan_obj.get("plan", [])]
+        trace.append({"planner": {"notes": plan_obj.get("notes"), "steps": [s.dict() for s in steps]}})
+    else:
+        raise HTTPException(400, "Provide either prompt or plan")
+
+    for step in steps:
+        try:
+            result = _execute_step(db, plan, step)
+        except Exception as e:
+            result = {"tool": step.name, "ok": False, "args": step.arguments, "error": str(e)}
+        trace.append(result)
+        if result.get("ok"):
+            last_ok = result
+        else:
+            break
+
+    successes = [t for t in trace if t.get("ok")]
+    answer = f"Executed {len(successes)} step(s)."
+    return {"answer": answer, "trace": trace, "final": (last_ok.get("result") if last_ok else None)}
