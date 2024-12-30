@@ -57,3 +57,61 @@ export default function FloatingNav({ activeTab, setActiveTab }) {
                 {/* Active background with smooth animation */}
                 <AnimatePresence>
                   {isActive && (
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-r from-indigo-500/20 to-purple-600/20 border border-indigo-500/30 rounded-xl"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ 
+                        duration: 0.3, 
+                        ease: [0.25, 0.46, 0.45, 0.94]
+                      }}
+                      layoutId="activeTab"
+                    />
+                  )}
+                </AnimatePresence>
+                
+                {/* Hover background */}
+                <motion.div
+                  className="absolute inset-0 bg-gray-800/50 rounded-xl"
+                  initial={{ opacity: 0 }}
+                  whileHover={{ opacity: 1 }}
+                  transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+                />
+                
+                {/* Content */}
+                <div className="relative z-10 flex items-center gap-2">
+                  <motion.div
+                    animate={{ 
+                      scale: isActive ? 1.1 : 1,
+                      rotate: isActive ? 5 : 0
+                    }}
+                    transition={{ 
+                      duration: 0.3, 
+                      ease: [0.25, 0.46, 0.45, 0.94]
+                    }}
+                  >
+                    <Icon />
+                  </motion.div>
+                  <motion.span
+                    animate={{ 
+                      fontWeight: isActive ? 600 : 500
+                    }}
+                    transition={{ 
+                      duration: 0.3, 
+                      ease: [0.25, 0.46, 0.45, 0.94]
+                    }}
+                  >
+                    {tab.label}
+                  </motion.span>
+                </div>
+              </motion.button>
+            )
+          })}
+        </div>
+      </div>
+    </motion.nav>
+  )
+}
+
+
