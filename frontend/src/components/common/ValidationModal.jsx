@@ -116,3 +116,62 @@ export default function ValidationModal({ isOpen, onClose, title, message, curre
                 {/* Current vs Allowed Values */}
                 <div className="bg-gray-800/50 rounded-xl p-4 border border-gray-700/30">
                   <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-400">Your {fieldName}:</span>
+                      <span className="text-red-400 font-medium">{currentValue} days</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-400">Maximum allowed for {plan?.toLowerCase() || 'free'} plan:</span>
+                      <span className="text-emerald-400 font-medium">{maxAllowed} days</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Plan Benefits */}
+                <div className="bg-gradient-to-r from-cyan-500/10 to-purple-500/10 rounded-xl p-4 border border-cyan-500/20">
+                  <div className="text-sm text-cyan-200">
+                    <div className="font-medium mb-2">Upgrade benefits:</div>
+                    <ul className="space-y-1 text-xs">
+                      {plan?.toLowerCase() === 'free' && (
+                        <>
+                          <li>• Pro: Up to 30 days for most features</li>
+                          <li>• Enterprise: Up to 90 days for all features</li>
+                        </>
+                      )}
+                      {plan?.toLowerCase() === 'pro' && (
+                        <>
+                          <li>• Enterprise: Up to 90 days for all features</li>
+                          <li>• Advanced AI Assistant access</li>
+                        </>
+                      )}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={onClose}
+                    className="flex-1 px-4 py-3 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 rounded-xl font-medium transition-all duration-200 border border-gray-700/50"
+                  >
+                    Got it
+                  </button>
+                  <button
+                    onClick={() => {
+                      // This would typically navigate to upgrade page
+                      console.log('Navigate to upgrade page')
+                      onClose()
+                    }}
+                    className="flex-1 px-4 py-3 bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white rounded-xl font-medium transition-all duration-200 shadow-lg"
+                  >
+                    Upgrade Plan
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
