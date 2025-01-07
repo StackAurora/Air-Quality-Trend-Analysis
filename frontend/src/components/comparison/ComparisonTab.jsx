@@ -90,3 +90,49 @@ export default function ComparisonTab({ cmpInput, setCmpInput, cmpDays, setCmpDa
                   // Navigate to the print report page with comparison data
                   navigate('/print-comparison-report', {
                     state: {
+                      comparisonData: cmpRes,
+                      chartData: chartData,
+                      cities: cities,
+                      periodDays: cmpDays,
+                      showCombined: cmpCombined
+                    }
+                  });
+                }}
+                variant="secondary"
+              >
+                📄 Download PDF Report
+              </AuroraButton>
+            </div>
+
+            {cmpCombined && (
+              <div id="comparison-combined-chart">
+                <ComparisonCombinedChart cmpCombinedData={cmpCombinedData} cmpCities={cmpCities} />
+              </div>
+            )}
+            <div id="comparison-individual-charts">
+            <ComparisonIndividualCharts cmpChartData={cmpChartData} />
+            </div>
+          </>
+        )}
+        {cmpRes?.error && (
+          <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-2xl">
+            <div className="text-sm text-red-400">{cmpRes.error}</div>
+          </div>
+        )}
+      </div>
+
+      <ValidationModal
+        isOpen={showValidationModal}
+        onClose={() => setShowValidationModal(false)}
+        title="Plan Limit Exceeded"
+        message={`You've entered ${validationData.currentValue} days, but your ${validationData.plan?.toLowerCase() || 'free'} plan only allows up to ${validationData.maxValue} days for analysis period. Please reduce the number of days or upgrade your plan for higher limits.`}
+        currentValue={validationData.currentValue}
+        maxValue={validationData.maxValue}
+        plan={validationData.plan}
+        fieldName={validationData.fieldName}
+      />
+    </GlassPanel>
+  )
+}
+
+
