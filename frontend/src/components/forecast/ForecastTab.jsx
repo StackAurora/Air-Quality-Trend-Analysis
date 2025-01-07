@@ -114,3 +114,61 @@ export default function ForecastTab({
                 placeholder="Colombo,Kandy,Galle"
             />
             <DarkInputField
+                label="Forecast Horizon (days)"
+                type="number"
+                value={horizon}
+                onChange={(e) => handleHorizonChange(e.target.value)}
+                className="w-40"
+            />
+            <DarkInputField
+                label="Training Window (days)"
+                type="number"
+                value={trainDays}
+                onChange={(e) => handleTrainDaysChange(e.target.value)}
+                className="w-44"
+            />
+            <AuroraButton
+                onClick={doForecast}
+                disabled={fcLoading}
+                loading={fcLoading}
+                variant="success"
+            >
+              Generate Forecast
+            </AuroraButton>
+          </div>
+
+          {fcRes?.summary && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+                {Object.entries(fcRes.summary).map(([c, s]) => (
+                    <GlowyKpi
+                        key={c}
+                        label={c}
+                        value={s.mean_yhat != null ? fmtPM(s.mean_yhat) : '-'}
+                        sub={`Forecast points: ${s.n_points}`}
+                    />
+                ))}
+              </div>
+          )}
+
+          {/* Add this debug code right before rendering the charts */}
+          {fcRes?.summary && (
+            <>
+              {/* Debug logs removed for production */}
+            </>
+          )}
+
+          {fcCombined && (
+            <div id="forecast-combined-chart">
+              <ForecastCombinedChart forecastChartData={forecastChartData} forecastCities={forecastCities} showCI={showCI} />
+            </div>
+          )}
+          <div id="forecast-individual-charts">
+            <ForecastIndividualCharts byCity={fcRes?.byCity} showCI={showCI} />
+          </div>
+
+          {fcRes?.best && (
+              <div className="flex gap-6 text-sm font-medium mt-4">
+                <span className="text-emerald-400">📈 Best Forecast: <strong>{fcRes.best}</strong></span>
+                <span className="text-amber-400">📉 Challenging: <strong>{fcRes.worst}</strong></span>
+              </div>
+          )}
