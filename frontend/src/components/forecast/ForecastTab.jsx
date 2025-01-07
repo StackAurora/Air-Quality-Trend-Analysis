@@ -172,3 +172,60 @@ export default function ForecastTab({
                 <span className="text-amber-400">📉 Challenging: <strong>{fcRes.worst}</strong></span>
               </div>
           )}
+
+          {fcRes?.summary && (
+              <div className="flex justify-end mt-4">
+                <AuroraButton
+                    onClick={() => {
+                      const cities = fcInput.split(",").map(s => s.trim()).filter(Boolean);
+                      if (!Array.isArray(cities) || cities.length === 0) {
+                        alert("No cities to include in the report. Please run a forecast first.");
+                        return;
+                      }
+
+                      // Prepare chart data for the report page
+                      const chartData = {
+                        individual: fcRes?.byCity || {},
+                        combined: fcCombined && forecastChartData ? forecastChartData : null
+                      };
+
+                      // Navigate to the print report page with forecast data
+                      navigate('/print-forecast-report', {
+                        state: {
+                          forecastData: fcRes,
+                          chartData: chartData,
+                          cities: cities,
+                          horizonDays: horizon,
+                          trainDays: trainDays,
+                          showCI: showCI,
+                          showCombined: fcCombined,
+                          selectedModel: 'sarimax' // Default model, could be made dynamic
+                        }
+                      });
+                    }}
+                    variant="success"
+                >
+                  📄 Download PDF Report
+                </AuroraButton>
+              </div>
+          )}
+          {fcRes?.error && (
+              <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-2xl">
+                <div className="text-sm text-red-400">{fcRes.error}</div>
+              </div>
+          )}
+        </div>
+
+        <ValidationModal
+          isOpen={showValidationModal}
+          onClose={() => setShowValidationModal(false)}
+          title="Plan Limit Exceeded"
+          message={`You've entered ${validationData.currentValue} days, but your ${validationData.plan?.toLowerCase() || 'free'} plan only allows up to ${validationData.maxValue} days for ${validationData.fieldName?.toLowerCase()}. Please reduce the number of days or upgrade your plan for higher limits.`}
+          currentValue={validationData.currentValue}
+          maxValue={validationData.maxValue}
+          plan={validationData.plan}
+          fieldName={validationData.fieldName}
+        />
+      </GlassPanel>
+  )
+}
