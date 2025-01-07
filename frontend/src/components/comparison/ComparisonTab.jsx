@@ -44,3 +44,49 @@ export default function ComparisonTab({ cmpInput, setCmpInput, cmpDays, setCmpDa
     <GlassPanel
       title="City Comparison Analysis"
       index={1}
+      right={
+        <label className="flex items-center gap-2 text-sm text-gray-400 bg-gray-800/50 px-3 py-2 rounded-lg">
+          <input type="checkbox" checked={cmpCombined} onChange={(e) => setCmpCombined(e.target.checked)} className="w-4 h-4 text-cyan-500 rounded focus:ring-cyan-500 bg-gray-700 border-gray-600" />
+          Show Combined Chart
+        </label>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end gap-4">
+          <DarkInputField label="Cities (comma separated)" value={cmpInput} onChange={(e) => setCmpInput(e.target.value)} className="flex-1 min-w-[300px]" placeholder="Colombo,Kandy,Galle" />
+          <DarkInputField label="Analysis Period (days)" type="number" value={cmpDays} onChange={(e) => handleDaysChange(e.target.value)} className="w-36" />
+          <AuroraButton onClick={doCompare} disabled={cmpLoading} loading={cmpLoading} variant="secondary">
+            Compare Cities
+          </AuroraButton>
+        </div>
+
+        {cmpRes?.byCity && (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+              {Object.entries(cmpRes.byCity).map(([c, v]) => (
+                <GlowyKpi key={c} label={c} value={v.mean_pm25 != null ? fmtPM(v.mean_pm25) : '-'} sub={`Samples: ${v.n_points} | Range: ${v.min_pm25 != null ? fmtPM(v.min_pm25) : '-'} - ${v.max_pm25 != null ? fmtPM(v.max_pm25) : '-'}`} />
+              ))}
+            </div>
+            <div className="flex gap-6 text-sm font-medium mt-2">
+              <span className="text-emerald-400">🏆 Best Air Quality: <strong>{cmpRes.best}</strong></span>
+              <span className="text-amber-400">⚠️ Needs Improvement: <strong>{cmpRes.worst}</strong></span>
+            </div>
+
+            <div className="flex justify-end mt-4">
+              <AuroraButton
+                onClick={() => {
+                  const cities = cmpInput.split(",").map(s => s.trim()).filter(Boolean);
+                  if (!Array.isArray(cities) || cities.length === 0) {
+                    alert("No cities to include in the report. Please run a comparison first.");
+                    return;
+                  }
+
+                  // Prepare chart data for the report page
+                  const chartData = {
+                    individual: cmpChartData,
+                    combined: cmpCombined && cmpCombinedData.length > 0 ? cmpCombinedData : null
+                  };
+
+                  // Navigate to the print report page with comparison data
+                  navigate('/print-comparison-report', {
+                    state: {
