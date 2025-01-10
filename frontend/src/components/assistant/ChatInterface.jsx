@@ -54,3 +54,58 @@ export default function ChatInterface({ prompt, setPrompt, plan, agentOut, agent
       console.log('plan.notes:', plan.notes)
       console.log('==================')
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan])
+
+  // ——— Helpers to validate planner output ———
+  const isNonEmptyStr = (v) => typeof v === 'string' && v.trim().length > 0
+  const isActionableStep = (s) => !!s && (isNonEmptyStr(s.name) || isNonEmptyStr(s.tool))
+
+  // Decide what to show
+  const shouldShowPlanned = !plan?.irrelevant && actionableSteps.length > 0
+  const shouldShowIrrelevant =
+    plan && isNonEmptyStr(prompt) && (
+      plan.irrelevant ||
+      (Array.isArray(plan.plan) && plan.plan.length > 0 && actionableSteps.length === 0) ||
+      (!Array.isArray(plan.plan) && !agentLoading)
+    )
+
+  return (
+    <div className="flex flex-col h-[500px]">
+      <div className="flex-1 overflow-y-auto space-y-4 mb-4">
+        <ChatMessage role="user">{prompt}</ChatMessage>
+
+        {agentOut?.answer && <ChatMessage role="assistant">{agentOut.answer}</ChatMessage>}
+
+        {agentOut?.final?.byCity && (
+          <div className="flex justify-start">
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 max-w-[80%] text-emerald-200 text-sm">
+              <div className="font-semibold mb-1">Execution Result</div>
+              {agentOut.final.summary && (
+                <div>
+                  {Object.entries(agentOut.final.summary).map(([c, s]) => (
+                    <div key={c} className="flex items-center justify-between">
+                      <span>{c}</span>
+                      <span>{fmtPM(s.mean_yhat)}</span>
+                    </div>
+                  ))}
+                  <div className="mt-2">Best: <b>{agentOut.final.best}</b> • Worst: <b>{agentOut.final.worst}</b></div>
+                </div>
+              )}
+              {!agentOut.final.summary && agentOut.final.days && (
+                <div>Compared cities for last {agentOut.final.days} days. Best: <b>{agentOut.final.best}</b> • Worst: <b>{agentOut.final.worst}</b></div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {shouldShowPlanned && (
+          <div className="flex justify-start">
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 max-w-[80%]">
+              <div className="text-amber-200 text-sm">
+                <div className="font-semibold mb-2">Planned Steps</div>
+                <div className="space-y-1">
+                  {actionableSteps.map((s, i) => prettyStep(s, i))}
+                </div>
+                {plan?.notes && plan.notes.includes("Unsupported:") && (
+                  <div className="mt-3 pt-2 border-t border-amber-500/20">
