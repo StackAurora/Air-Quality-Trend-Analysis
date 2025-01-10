@@ -109,3 +109,58 @@ export default function ChatInterface({ prompt, setPrompt, plan, agentOut, agent
                 </div>
                 {plan?.notes && plan.notes.includes("Unsupported:") && (
                   <div className="mt-3 pt-2 border-t border-amber-500/20">
+                    <div className="text-xs text-amber-300/80">
+                      <div className="font-medium mb-1">See to Guidelines</div>
+                      <div>{plan.notes}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {shouldShowIrrelevant && (
+          <div className="flex justify-start">
+            <div className="bg-orange-500/10 border border-orange-500/30 rounded-2xl p-4 max-w-[80%]">
+              <div className="text-orange-200 text-sm">
+                <div className="font-semibold mb-2">⚠️ Irrelevant Input</div>
+                {plan?.reason && <div className="mb-2">{plan.reason}</div>}
+                <div>Try:</div>
+                <ul className="list-disc ml-5 mt-1">
+                  <li>"Compare Colombo, Kandy last 7 days"</li>
+                  <li>"Forecast Panadura next 3 days (window 7)"</li>
+                  <li>"Scrape & aggregate Galle 2 days"</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {(plan?.error || agentOut?.error) && (
+          <div className="flex justify-start">
+            <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-4 max-w-[80%]">
+              <div className="text-red-200">{plan?.error || agentOut?.error}</div>
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      <div className="flex gap-3">
+        <DarkInputField label="Ask about air quality data" value={prompt} onChange={(e) => setPrompt(e.target.value)} className="flex-1" placeholder="Compare Colombo and Kandy last 7 days, then forecast both next 7 days..." />
+        <div className="flex gap-2">
+          <AuroraButton onClick={doAgentPlan} loading={agentLoading}>Plan</AuroraButton>
+          {plan?.plan?.length > 0 && !plan?.irrelevant && (
+            <AuroraButton onClick={doAgentExecute} loading={agentLoading} variant="success">
+              Execute
+            </AuroraButton>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
