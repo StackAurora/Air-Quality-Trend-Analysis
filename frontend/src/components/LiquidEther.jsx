@@ -98,3 +98,53 @@ export default function LiquidEther({
                 this.clock.start();
             }
             resize() {
+                if (!this.container) return;
+                const rect = this.container.getBoundingClientRect();
+                this.width = Math.max(1, Math.floor(rect.width));
+                this.height = Math.max(1, Math.floor(rect.height));
+                this.aspect = this.width / this.height;
+                if (this.renderer) this.renderer.setSize(this.width, this.height, false);
+            }
+            update() {
+                this.delta = this.clock.getDelta();
+                this.time += this.delta;
+            }
+        }
+        const Common = new CommonClass();
+
+        class MouseClass {
+            constructor() {
+                this.mouseMoved = false;
+                this.coords = new THREE.Vector2();
+                this.coords_old = new THREE.Vector2();
+                this.diff = new THREE.Vector2();
+                this.timer = null;
+                this.container = null;
+                this._onMouseMove = this.onDocumentMouseMove.bind(this);
+                this._onTouchStart = this.onDocumentTouchStart.bind(this);
+                this._onTouchMove = this.onDocumentTouchMove.bind(this);
+                this._onMouseEnter = this.onMouseEnter.bind(this);
+                this._onMouseLeave = this.onMouseLeave.bind(this);
+                this._onTouchEnd = this.onTouchEnd.bind(this);
+                this.isHoverInside = false;
+                this.hasUserControl = false;
+                this.isAutoActive = false;
+                this.autoIntensity = 2.0;
+                this.takeoverActive = false;
+                this.takeoverStartTime = 0;
+                this.takeoverDuration = 0.25;
+                this.takeoverFrom = new THREE.Vector2();
+                this.takeoverTo = new THREE.Vector2();
+                this.onInteract = null;
+            }
+            init(container) {
+                this.container = container;
+                container.addEventListener('mousemove', this._onMouseMove, false);
+                container.addEventListener('touchstart', this._onTouchStart, false);
+                container.addEventListener('touchmove', this._onTouchMove, false);
+                container.addEventListener('mouseenter', this._onMouseEnter, false);
+                container.addEventListener('mouseleave', this._onMouseLeave, false);
+                container.addEventListener('touchend', this._onTouchEnd, false);
+            }
+            dispose() {
+                if (!this.container) return;
