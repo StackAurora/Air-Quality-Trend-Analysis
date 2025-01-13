@@ -148,3 +148,53 @@ export default function LiquidEther({
             }
             dispose() {
                 if (!this.container) return;
+                this.container.removeEventListener('mousemove', this._onMouseMove, false);
+                this.container.removeEventListener('touchstart', this._onTouchStart, false);
+                this.container.removeEventListener('touchmove', this._onTouchMove, false);
+                this.container.removeEventListener('mouseenter', this._onMouseEnter, false);
+                this.container.removeEventListener('mouseleave', this._onMouseLeave, false);
+                this.container.removeEventListener('touchend', this._onTouchEnd, false);
+            }
+            setCoords(x, y) {
+                if (!this.container) return;
+                if (this.timer) clearTimeout(this.timer);
+                const rect = this.container.getBoundingClientRect();
+                const nx = (x - rect.left) / rect.width;
+                const ny = (y - rect.top) / rect.height;
+                this.coords.set(nx * 2 - 1, -(ny * 2 - 1));
+                this.mouseMoved = true;
+                this.timer = setTimeout(() => {
+                    this.mouseMoved = false;
+                }, 100);
+            }
+            setNormalized(nx, ny) {
+                this.coords.set(nx, ny);
+                this.mouseMoved = true;
+            }
+            onDocumentMouseMove(event) {
+                if (this.onInteract) this.onInteract();
+                if (this.isAutoActive && !this.hasUserControl && !this.takeoverActive) {
+                    const rect = this.container.getBoundingClientRect();
+                    const nx = (event.clientX - rect.left) / rect.width;
+                    const ny = (event.clientY - rect.top) / rect.height;
+                    this.takeoverFrom.copy(this.coords);
+                    this.takeoverTo.set(nx * 2 - 1, -(ny * 2 - 1));
+                    this.takeoverStartTime = performance.now();
+                    this.takeoverActive = true;
+                    this.hasUserControl = true;
+                    this.isAutoActive = false;
+                    return;
+                }
+                this.setCoords(event.clientX, event.clientY);
+                this.hasUserControl = true;
+            }
+            onDocumentTouchStart(event) {
+                if (event.touches.length === 1) {
+                    const t = event.touches[0];
+                    if (this.onInteract) this.onInteract();
+                    this.setCoords(t.pageX, t.pageY);
+                    this.hasUserControl = true;
+                }
+            }
+            onDocumentTouchMove(event) {
+                if (event.touches.length === 1) {
