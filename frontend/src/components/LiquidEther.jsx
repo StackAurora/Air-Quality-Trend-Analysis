@@ -198,3 +198,53 @@ export default function LiquidEther({
             }
             onDocumentTouchMove(event) {
                 if (event.touches.length === 1) {
+                    const t = event.touches[0];
+                    if (this.onInteract) this.onInteract();
+                    this.setCoords(t.pageX, t.pageY);
+                }
+            }
+            onTouchEnd() {
+                this.isHoverInside = false;
+            }
+            onMouseEnter() {
+                this.isHoverInside = true;
+            }
+            onMouseLeave() {
+                this.isHoverInside = false;
+            }
+            update() {
+                if (this.takeoverActive) {
+                    const t = (performance.now() - this.takeoverStartTime) / (this.takeoverDuration * 1000);
+                    if (t >= 1) {
+                        this.takeoverActive = false;
+                        this.coords.copy(this.takeoverTo);
+                        this.coords_old.copy(this.coords);
+                        this.diff.set(0, 0);
+                    } else {
+                        const k = t * t * (3 - 2 * t);
+                        this.coords.copy(this.takeoverFrom).lerp(this.takeoverTo, k);
+                    }
+                }
+                this.diff.subVectors(this.coords, this.coords_old);
+                this.coords_old.copy(this.coords);
+                if (this.coords_old.x === 0 && this.coords_old.y === 0) this.diff.set(0, 0);
+                if (this.isAutoActive && !this.takeoverActive) this.diff.multiplyScalar(this.autoIntensity);
+            }
+        }
+        const Mouse = new MouseClass();
+
+        class AutoDriver {
+            constructor(mouse, manager, opts) {
+                this.mouse = mouse;
+                this.manager = manager;
+                this.enabled = opts.enabled;
+                this.speed = opts.speed; // normalized units/sec
+                this.resumeDelay = opts.resumeDelay || 3000; // ms
+                this.rampDurationMs = (opts.rampDuration || 0) * 1000;
+                this.active = false;
+                this.current = new THREE.Vector2(0, 0);
+                this.target = new THREE.Vector2();
+                this.lastTime = performance.now();
+                this.activationTime = 0;
+                this.margin = 0.2;
+                this._tmpDir = new THREE.Vector2(); // reuse temp vector to avoid per-frame alloc
