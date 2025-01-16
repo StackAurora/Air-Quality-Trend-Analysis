@@ -448,3 +448,53 @@ export default function LiquidEther({
     vec2 v = texture2D(velocity, uv).xy;
     vec2 gradP = vec2(p0 - p1, p2 - p3) * 0.5;
     v = v - gradP * dt;
+    gl_FragColor = vec4(v, 0.0, 1.0);
+}
+`;
+        const viscous_frag = `
+    precision highp float;
+    uniform sampler2D velocity;
+    uniform sampler2D velocity_new;
+    uniform float v;
+    uniform vec2 px;
+    uniform float dt;
+    varying vec2 uv;
+    void main(){
+    vec2 old = texture2D(velocity, uv).xy;
+    vec2 new0 = texture2D(velocity_new, uv + vec2(px.x * 2.0, 0.0)).xy;
+    vec2 new1 = texture2D(velocity_new, uv - vec2(px.x * 2.0, 0.0)).xy;
+    vec2 new2 = texture2D(velocity_new, uv + vec2(0.0, px.y * 2.0)).xy;
+    vec2 new3 = texture2D(velocity_new, uv - vec2(0.0, px.y * 2.0)).xy;
+    vec2 newv = 4.0 * old + v * dt * (new0 + new1 + new2 + new3);
+    newv /= 4.0 * (1.0 + v * dt);
+    gl_FragColor = vec4(newv, 0.0, 0.0);
+}
+`;
+
+        class ShaderPass {
+            constructor(props) {
+                this.props = props || {};
+                this.uniforms = this.props.material?.uniforms;
+                this.scene = null;
+                this.camera = null;
+                this.material = null;
+                this.geometry = null;
+                this.plane = null;
+            }
+            init() {
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.Camera();
+                if (this.uniforms) {
+                    this.material = new THREE.RawShaderMaterial(this.props.material);
+                    this.geometry = new THREE.PlaneGeometry(2.0, 2.0);
+                    this.plane = new THREE.Mesh(this.geometry, this.material);
+                    this.scene.add(this.plane);
+                }
+            }
+            update() {
+                Common.renderer.setRenderTarget(this.props.output || null);
+                Common.renderer.render(this.scene, this.camera);
+                Common.renderer.setRenderTarget(null);
+            }
+        }
+
