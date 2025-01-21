@@ -698,3 +698,53 @@ export default function LiquidEther({
                         uniforms: {
                             boundarySpace: { value: simProps.boundarySpace },
                             pressure: { value: simProps.src_p.texture },
+                            velocity: { value: simProps.src_v.texture },
+                            px: { value: simProps.cellScale },
+                            dt: { value: simProps.dt }
+                        }
+                    },
+                    output: simProps.dst
+                });
+                this.init();
+            }
+            update({ vel, pressure }) {
+                this.uniforms.velocity.value = vel.texture;
+                this.uniforms.pressure.value = pressure.texture;
+                super.update();
+            }
+        }
+
+        class Simulation {
+            constructor(options) {
+                this.options = {
+                    iterations_poisson: 32,
+                    iterations_viscous: 32,
+                    mouse_force: 20,
+                    resolution: 0.5,
+                    cursor_size: 100,
+                    viscous: 30,
+                    isBounce: false,
+                    dt: 0.014,
+                    isViscous: false,
+                    BFECC: true,
+                    ...options
+                };
+                this.fbos = {
+                    vel_0: null,
+                    vel_1: null,
+                    vel_viscous0: null,
+                    vel_viscous1: null,
+                    div: null,
+                    pressure_0: null,
+                    pressure_1: null
+                };
+                this.fboSize = new THREE.Vector2();
+                this.cellScale = new THREE.Vector2();
+                this.boundarySpace = new THREE.Vector2();
+                this.init();
+            }
+            init() {
+                this.calcSize();
+                this.createAllFBO();
+                this.createShaderPass();
+            }
