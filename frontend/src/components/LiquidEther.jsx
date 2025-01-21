@@ -748,3 +748,53 @@ export default function LiquidEther({
                 this.createAllFBO();
                 this.createShaderPass();
             }
+            getFloatType() {
+                const isIOS = /(iPad|iPhone|iPod)/i.test(navigator.userAgent);
+                return isIOS ? THREE.HalfFloatType : THREE.FloatType;
+            }
+            createAllFBO() {
+                const type = this.getFloatType();
+                const opts = {
+                    type,
+                    depthBuffer: false,
+                    stencilBuffer: false,
+                    minFilter: THREE.LinearFilter,
+                    magFilter: THREE.LinearFilter,
+                    wrapS: THREE.ClampToEdgeWrapping,
+                    wrapT: THREE.ClampToEdgeWrapping
+                };
+                for (let key in this.fbos) {
+                    this.fbos[key] = new THREE.WebGLRenderTarget(this.fboSize.x, this.fboSize.y, opts);
+                }
+            }
+            createShaderPass() {
+                this.advection = new Advection({
+                    cellScale: this.cellScale,
+                    fboSize: this.fboSize,
+                    dt: this.options.dt,
+                    src: this.fbos.vel_0,
+                    dst: this.fbos.vel_1
+                });
+                this.externalForce = new ExternalForce({
+                    cellScale: this.cellScale,
+                    cursor_size: this.options.cursor_size,
+                    dst: this.fbos.vel_1
+                });
+                this.viscous = new Viscous({
+                    cellScale: this.cellScale,
+                    boundarySpace: this.boundarySpace,
+                    viscous: this.options.viscous,
+                    src: this.fbos.vel_1,
+                    dst: this.fbos.vel_viscous1,
+                    dst_: this.fbos.vel_viscous0,
+                    dt: this.options.dt
+                });
+                this.divergence = new Divergence({
+                    cellScale: this.cellScale,
+                    boundarySpace: this.boundarySpace,
+                    src: this.fbos.vel_viscous0,
+                    dst: this.fbos.div,
+                    dt: this.options.dt
+                });
+                this.poisson = new Poisson({
+                    cellScale: this.cellScale,
