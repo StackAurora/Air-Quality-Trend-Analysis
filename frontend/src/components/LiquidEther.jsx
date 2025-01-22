@@ -948,3 +948,53 @@ export default function LiquidEther({
             }
             loop() {
                 if (!this.running) return; // safety
+                this.render();
+                rafRef.current = requestAnimationFrame(this._loop);
+            }
+            start() {
+                if (this.running) return;
+                this.running = true;
+                this._loop();
+            }
+            pause() {
+                this.running = false;
+                if (rafRef.current) {
+                    cancelAnimationFrame(rafRef.current);
+                    rafRef.current = null;
+                }
+            }
+            dispose() {
+                try {
+                    window.removeEventListener('resize', this._resize);
+                    document.removeEventListener('visibilitychange', this._onVisibility);
+                    Mouse.dispose();
+                    if (Common.renderer) {
+                        const canvas = Common.renderer.domElement;
+                        if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+                        Common.renderer.dispose();
+                    }
+                } catch (e) {
+                    void 0;
+                }
+            }
+        }
+
+        const container = mountRef.current;
+        container.style.position = container.style.position || 'relative';
+        container.style.overflow = container.style.overflow || 'hidden';
+
+        const webgl = new WebGLManager({
+            $wrapper: container,
+            autoDemo,
+            autoSpeed,
+            autoIntensity,
+            takeoverDuration,
+            autoResumeDelay,
+            autoRampDuration
+        });
+        webglRef.current = webgl;
+
+        const applyOptionsFromProps = () => {
+            if (!webglRef.current) return;
+            const sim = webglRef.current.output?.simulation;
+            if (!sim) return;
