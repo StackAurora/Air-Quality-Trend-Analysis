@@ -798,3 +798,53 @@ export default function LiquidEther({
                 });
                 this.poisson = new Poisson({
                     cellScale: this.cellScale,
+                    boundarySpace: this.boundarySpace,
+                    src: this.fbos.div,
+                    dst: this.fbos.pressure_1,
+                    dst_: this.fbos.pressure_0
+                });
+                this.pressure = new Pressure({
+                    cellScale: this.cellScale,
+                    boundarySpace: this.boundarySpace,
+                    src_p: this.fbos.pressure_0,
+                    src_v: this.fbos.vel_viscous0,
+                    dst: this.fbos.vel_0,
+                    dt: this.options.dt
+                });
+            }
+            calcSize() {
+                const width = Math.max(1, Math.round(this.options.resolution * Common.width));
+                const height = Math.max(1, Math.round(this.options.resolution * Common.height));
+                const px_x = 1.0 / width;
+                const px_y = 1.0 / height;
+                this.cellScale.set(px_x, px_y);
+                this.fboSize.set(width, height);
+            }
+            resize() {
+                this.calcSize();
+                for (let key in this.fbos) {
+                    this.fbos[key].setSize(this.fboSize.x, this.fboSize.y);
+                }
+            }
+            update() {
+                if (this.options.isBounce) {
+                    this.boundarySpace.set(0, 0);
+                } else {
+                    this.boundarySpace.copy(this.cellScale);
+                }
+                this.advection.update({
+                    dt: this.options.dt,
+                    isBounce: this.options.isBounce,
+                    BFECC: this.options.BFECC
+                });
+                this.externalForce.update({
+                    cursor_size: this.options.cursor_size,
+                    mouse_force: this.options.mouse_force,
+                    cellScale: this.cellScale
+                });
+                let vel = this.fbos.vel_1;
+                if (this.options.isViscous) {
+                    vel = this.viscous.update({
+                        viscous: this.options.viscous,
+                        iterations: this.options.iterations_viscous,
+                        dt: this.options.dt
