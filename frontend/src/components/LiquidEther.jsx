@@ -898,3 +898,53 @@ export default function LiquidEther({
                 this.render();
             }
         }
+
+        class WebGLManager {
+            constructor(props) {
+                this.props = props;
+                Common.init(props.$wrapper);
+                Mouse.init(props.$wrapper);
+                Mouse.autoIntensity = props.autoIntensity;
+                Mouse.takeoverDuration = props.takeoverDuration;
+                this.lastUserInteraction = performance.now();
+                Mouse.onInteract = () => {
+                    this.lastUserInteraction = performance.now();
+                    if (this.autoDriver) this.autoDriver.forceStop();
+                };
+                this.autoDriver = new AutoDriver(Mouse, this, {
+                    enabled: props.autoDemo,
+                    speed: props.autoSpeed,
+                    resumeDelay: props.autoResumeDelay,
+                    rampDuration: props.autoRampDuration
+                });
+                this.init();
+                this._loop = this.loop.bind(this);
+                this._resize = this.resize.bind(this);
+                window.addEventListener('resize', this._resize);
+                this._onVisibility = () => {
+                    const hidden = document.hidden;
+                    if (hidden) {
+                        this.pause();
+                    } else if (isVisibleRef.current) {
+                        this.start();
+                    }
+                };
+                document.addEventListener('visibilitychange', this._onVisibility);
+                this.running = false;
+            }
+            init() {
+                this.props.$wrapper.prepend(Common.renderer.domElement);
+                this.output = new Output();
+            }
+            resize() {
+                Common.resize();
+                this.output.resize();
+            }
+            render() {
+                if (this.autoDriver) this.autoDriver.update();
+                Mouse.update();
+                Common.update();
+                this.output.update();
+            }
+            loop() {
+                if (!this.running) return; // safety
