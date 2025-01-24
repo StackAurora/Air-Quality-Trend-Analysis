@@ -1048,3 +1048,53 @@ export default function LiquidEther({
         ro.observe(container);
         resizeObserverRef.current = ro;
 
+        return () => {
+            if (rafRef.current) cancelAnimationFrame(rafRef.current);
+            if (resizeObserverRef.current) {
+                try {
+                    resizeObserverRef.current.disconnect();
+                } catch (e) {
+                    void 0;
+                }
+            }
+            if (intersectionObserverRef.current) {
+                try {
+                    intersectionObserverRef.current.disconnect();
+                } catch (e) {
+                    void 0;
+                }
+            }
+            if (webglRef.current) {
+                webglRef.current.dispose();
+            }
+            webglRef.current = null;
+        };
+    }, [
+        BFECC,
+        cursorSize,
+        dt,
+        isBounce,
+        isViscous,
+        iterationsPoisson,
+        iterationsViscous,
+        mouseForce,
+        resolution,
+        viscous,
+        colors,
+        autoDemo,
+        autoSpeed,
+        autoIntensity,
+        takeoverDuration,
+        autoResumeDelay,
+        autoRampDuration
+    ]);
+
+    useEffect(() => {
+        const webgl = webglRef.current;
+        if (!webgl) return;
+        const sim = webgl.output?.simulation;
+        if (!sim) return;
+        const prevRes = sim.options.resolution;
+        Object.assign(sim.options, {
+            mouse_force: mouseForce,
+            cursor_size: cursorSize,
