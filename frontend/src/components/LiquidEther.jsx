@@ -1098,3 +1098,52 @@ export default function LiquidEther({
         Object.assign(sim.options, {
             mouse_force: mouseForce,
             cursor_size: cursorSize,
+            isViscous,
+            viscous,
+            iterations_viscous: iterationsViscous,
+            iterations_poisson: iterationsPoisson,
+            dt,
+            BFECC,
+            resolution,
+            isBounce
+        });
+        if (webgl.autoDriver) {
+            webgl.autoDriver.enabled = autoDemo;
+            webgl.autoDriver.speed = autoSpeed;
+            webgl.autoDriver.resumeDelay = autoResumeDelay;
+            webgl.autoDriver.rampDurationMs = autoRampDuration * 1000;
+            if (webgl.autoDriver.mouse) {
+                webgl.autoDriver.mouse.autoIntensity = autoIntensity;
+                webgl.autoDriver.mouse.takeoverDuration = takeoverDuration;
+            }
+        }
+        if (resolution !== prevRes) {
+            sim.resize();
+        }
+    }, [
+        mouseForce,
+        cursorSize,
+        isViscous,
+        viscous,
+        iterationsViscous,
+        iterationsPoisson,
+        dt,
+        BFECC,
+        resolution,
+        isBounce,
+        autoDemo,
+        autoSpeed,
+        autoIntensity,
+        takeoverDuration,
+        autoResumeDelay,
+        autoRampDuration
+    ]);
+
+    return (
+        <div
+            ref={mountRef}
+            className={`w-full h-full relative overflow-hidden ${className || ''}`}
+            style={style}
+        />
+    );
+}
