@@ -30,3 +30,35 @@ export default function PrintComparisonReport() {
 
     // Function to call the backend endpoint for LLM report generation
     const generateLlmReport = async () => {
+        setIsGeneratingReport(true)
+        setReportError(null)
+        
+        try {
+            const reportPayload = {
+                comparisonData,
+                chartData,
+                cities,
+                periodDays,
+                showCombined
+            }
+            
+            const response = await generateLlmComparisonReport(reportPayload)
+            setLlmReport(response)
+        } catch (error) {
+            console.error('Error generating LLM report:', error)
+            setReportError(error.response?.data?.detail || 'Failed to generate LLM report')
+        } finally {
+            setIsGeneratingReport(false)
+        }
+    }
+
+    // Generate LLM report when component mounts
+    useEffect(() => {
+        generateLlmReport()
+    }, [])
+
+    const handlePrint = () => {
+        window.print()
+    }
+
+    const handleBack = () => {
