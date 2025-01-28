@@ -220,3 +220,34 @@ export default function PrintComparisonReport() {
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    {/* Detailed Statistics */}
+                    <div className="bg-white rounded-2xl shadow-xl p-6 flex-1 print:shadow-none print:rounded-none print:p-4">
+                        <h3 className="text-3xl font-bold text-gray-800 mb-6 print:text-2xl">Detailed City Statistics</h3>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 print:gap-4">
+                            {Object.entries(comparisonData.byCity || {}).map(([city, stats]) => (
+                                <div
+                                    key={city}
+                                    className="bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-lg p-6 print:p-4"
+                                >
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h4 className="font-bold text-gray-800 text-xl print:text-lg">{city}</h4>
+                                        <div className={`w-4 h-4 rounded-full ${
+                                            city === comparisonData.best ? 'bg-emerald-500' :
+                                                city === comparisonData.worst ? 'bg-amber-500' :
+                                                    'bg-cyan-500'
+                                        }`} />
+                                    </div>
+
+                                    <div className="space-y-3 print:space-y-2">
+                                        <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                                            <span className="text-gray-600 text-base print:text-sm">Average PM2.5</span>
+                                            <span className="font-semibold text-gray-800 text-base print:text-sm">{fmtPM(stats.mean_pm25)}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                                            <span className="text-gray-600 text-base print:text-sm">Data Samples</span>
+                                            <span className="font-semibold text-gray-800 text-base print:text-sm">{stats.n_points}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
