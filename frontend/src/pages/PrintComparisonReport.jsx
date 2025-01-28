@@ -62,3 +62,34 @@ export default function PrintComparisonReport() {
     }
 
     const handleBack = () => {
+        navigate('/workspace')
+    }
+
+    // Generate current date
+    const currentDate = new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    })
+
+    // Get individual charts data
+    const individualCharts = chartData?.individual ? Object.entries(chartData.individual) : []
+
+    // Function to calculate deviation table data
+    const getDeviationTableData = (cityData, cityName) => {
+        if (!cityData || !comparisonData.byCity[cityName]) return []
+
+        const averagePM25 = comparisonData.byCity[cityName].mean_pm25
+
+        return cityData.map((entry, index) => {
+            const deviation = entry.pm25 - averagePM25
+            return {
+                day: `Day ${index + 1}`,
+                pm25: entry.pm25,
+                deviation: deviation,
+                deviationFormatted: `${deviation >= 0 ? '+' : ''}${deviation.toFixed(2)} µg/m³`
+            }
+        })
+    }
+
+    return (
