@@ -156,3 +156,35 @@ export default function PrintComparisonReport() {
                                 <div className="flex items-center space-x-2">
                                     <span>📅</span>
                                     <span>Generated on {currentDate}</span>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <span>⏱️</span>
+                                    <span>Analysis period: {periodDays} days</span>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <span>🏙️</span>
+                                    <span>{cities?.length || 0} cities analyzed</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Executive Summary */}
+                    <div className="bg-white rounded-2xl shadow-xl p-6 mb-6 print:shadow-none print:rounded-none print:p-4 print:mb-4">
+                        <h3 className="text-3xl font-bold text-gray-800 mb-6 print:text-2xl">Executive Summary</h3>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 print:mb-4">
+                            <div className="bg-gradient-to-br from-emerald-50 to-cyan-50 rounded-xl p-6 border border-emerald-200">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="text-emerald-600 text-xl font-semibold mb-2 print:text-lg">BEST PERFORMANCE</div>
+                                        <div className="text-3xl font-bold text-gray-800 print:text-2xl">{comparisonData.best}</div>
+                                        <div className="text-emerald-600 text-base print:text-sm mt-2">Excellent air quality standards</div>
+                                    </div>
+                                    <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center print:w-14 print:h-14">
+                                        <span className="text-white text-2xl print:text-xl">🏆</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
