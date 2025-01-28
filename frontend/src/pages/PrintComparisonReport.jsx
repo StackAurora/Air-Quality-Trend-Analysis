@@ -125,3 +125,34 @@ export default function PrintComparisonReport() {
             {/* Main Report Content */}
             <div className="w-full max-w-7xl mx-auto p-6 print:p-0 print:max-w-none print:bg-white">
                 {/* ===== PAGE 1: Cover + Executive Summary + Detailed Statistics ===== */}
+                <div className="print:min-h-screen print:flex print:flex-col">
+                    {/* Cover Section */}
+                    <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 print:shadow-none print:rounded-none print:p-6 print:mb-4">
+                        <div className="text-center">
+                            <div className="flex items-center justify-center mb-6 print:mb-4">
+                                <div className="w-20 h-20 rounded-2xl bg-gradient-to-r from-cyan-500 to-purple-600 flex items-center justify-center mr-4 print:w-16 print:h-16">
+                                    <svg className="w-10 h-10 text-white print:w-8 print:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4 4 0 003 15z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h1 className="text-5xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent print:text-4xl print:text-black">
+                                        AirSense
+                                    </h1>
+                                    <p className="text-gray-600 mt-1 text-xl print:text-lg">Air Quality Intelligence Platform</p>
+                                </div>
+                            </div>
+
+                            <div className="border-t border-b border-gray-200 py-6 my-6 print:py-4 print:my-4">
+                                <h2 className="text-4xl font-bold text-gray-800 mb-3 print:text-3xl">
+                                    City Comparison Analysis Report
+                                </h2>
+                                <p className="text-gray-600 text-xl print:text-lg">
+                                    Comprehensive air quality assessment across multiple cities
+                                </p>
+                            </div>
+
+                            <div className="flex justify-center items-center space-x-8 text-gray-600 text-lg print:text-base print:space-x-6">
+                                <div className="flex items-center space-x-2">
+                                    <span>📅</span>
+                                    <span>Generated on {currentDate}</span>
