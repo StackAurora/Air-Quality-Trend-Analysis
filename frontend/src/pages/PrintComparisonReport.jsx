@@ -251,3 +251,35 @@ export default function PrintComparisonReport() {
                                             <span className="font-semibold text-gray-800 text-base print:text-sm">{stats.n_points}</span>
                                         </div>
                                         <div className="flex justify-between items-center">
+                                            <span className="text-gray-600 text-base print:text-sm">Quality Range</span>
+                                            <div className="text-right">
+                                                <div className="font-semibold text-gray-800 text-base print:text-sm">
+                                                    {fmtPM(stats.min_pm25)} - {fmtPM(stats.max_pm25)}
+                                                </div>
+                                                <div className="text-gray-500 text-sm print:text-xs">
+                                                    Min - Max
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* ===== CHART PAGES: One chart + table per page ===== */}
+                {individualCharts.map(([cityName, chartData], index) => {
+                    const tableData = getDeviationTableData(chartData, cityName)
+                    const cityStats = comparisonData.byCity[cityName]
+
+                    return (
+                        <div key={cityName} className="print:break-before-page print:min-h-screen print:flex print:flex-col print:justify-start print:py-4">
+                            <div className="bg-white rounded-2xl shadow-xl p-8 mb-8 print:shadow-none print:rounded-none print:p-6 print:mb-0 print:h-full print:flex print:flex-col">
+                                <h3 className="text-3xl font-bold text-gray-800 mb-6 print:text-2xl print:text-center">
+                                    Air Quality Analysis: {cityName}
+                                </h3>
+
+                                {/* Chart Section - Reduced height */}
+                                <div className="mb-6 print:mb-4 flex-shrink-0">
+                                    <div className="flex items-center justify-between mb-4">
