@@ -346,3 +346,35 @@ export default function PrintComparisonReport() {
                                             <div className="text-lg font-semibold text-gray-700 print:text-base">
                                                 Average PM2.5: <span className="text-cyan-600">{fmtPM(cityStats?.mean_pm25)}</span>
                                             </div>
+                                            <div className="text-sm text-gray-600 print:text-xs">
+                                                * Deviation calculated from city average
+                                            </div>
+                                        </div>
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-base print:text-sm">
+                                                <thead>
+                                                <tr className="bg-gray-200">
+                                                    <th className="px-4 py-3 text-left font-bold text-gray-700 border-b border-gray-300 print:px-3 print:py-2">
+                                                        Day
+                                                    </th>
+                                                    <th className="px-4 py-3 text-left font-bold text-gray-700 border-b border-gray-300 print:px-3 print:py-2">
+                                                        PM2.5 Value (µg/m³)
+                                                    </th>
+                                                    <th className="px-4 py-3 text-left font-bold text-gray-700 border-b border-gray-300 print:px-3 print:py-2">
+                                                        Deviation from Average
+                                                    </th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                {tableData.map((row, rowIndex) => (
+                                                    <tr
+                                                        key={rowIndex}
+                                                        className={rowIndex % 2 === 0 ? 'bg-white' : 'bg-gray-100'}
+                                                    >
+                                                        <td className="px-4 py-3 border-b border-gray-200 font-semibold text-gray-700 print:px-3 print:py-2">
+                                                            {row.day}
+                                                        </td>
+                                                        <td className="px-4 py-3 border-b border-gray-200 text-blue-600 print:px-3 print:py-2">
+                                                            {row.pm25.toFixed(2)} µg/m³
+                                                        </td>
+                                                        <td className={`px-4 py-3 border-b border-gray-200 font-semibold print:px-3 print:py-2 ${
