@@ -283,3 +283,34 @@ export default function PrintComparisonReport() {
                                 {/* Chart Section - Reduced height */}
                                 <div className="mb-6 print:mb-4 flex-shrink-0">
                                     <div className="flex items-center justify-between mb-4">
+                                        <h4 className="text-2xl font-semibold text-gray-700 print:text-xl">
+                                            PM2.5 Concentration Trend
+                                        </h4>
+                                        <div className={`px-4 py-2 rounded-full text-lg font-semibold print:text-base ${
+                                            cityName === comparisonData.best ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
+                                                cityName === comparisonData.worst ? 'bg-amber-100 text-amber-800 border border-amber-300' :
+                                                    'bg-cyan-100 text-cyan-800 border border-cyan-300'
+                                        }`}>
+                                            {cityName === comparisonData.best ? 'Best Performance' :
+                                                cityName === comparisonData.worst ? 'Needs Improvement' : 'Average'}
+                                        </div>
+                                    </div>
+                                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 print:p-3">
+                                        <ResponsiveContainer width="100%" height={300} className="print:h-64">
+                                            <LineChart data={chartData}>
+                                                <CartesianGrid strokeDasharray="3 3" stroke="#D1D5DB" />
+                                                <XAxis
+                                                    dataKey="ts"
+                                                    tick={{ fontSize: 14, fill: "#374151", fontWeight: 'bold' }}
+                                                    axisLine={{ stroke: '#9CA3AF', strokeWidth: 1 }}
+                                                    height={40} // Reduced XAxis height
+                                                />
+                                                <YAxis
+                                                    tick={{ fontSize: 14, fill: "#374151", fontWeight: 'bold' }}
+                                                    axisLine={{ stroke: '#9CA3AF', strokeWidth: 1 }}
+                                                    tickFormatter={(v) => `${v} µg/m³`}
+                                                    width={60} // Reduced YAxis width
+                                                />
+                                                <Tooltip
+                                                    contentStyle={{
+                                                        backgroundColor: '#F9FAFB',
