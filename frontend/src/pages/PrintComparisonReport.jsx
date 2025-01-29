@@ -314,3 +314,35 @@ export default function PrintComparisonReport() {
                                                 <Tooltip
                                                     contentStyle={{
                                                         backgroundColor: '#F9FAFB',
+                                                        border: '1px solid #D1D5DB',
+                                                        borderRadius: '8px',
+                                                        color: '#374151',
+                                                        fontSize: '16px',
+                                                        fontWeight: 'bold'
+                                                    }}
+                                                    formatter={(value, name) => [`${value} µg/m³`, name]}
+                                                />
+                                                <Line
+                                                    type="monotone"
+                                                    dataKey="pm25"
+                                                    stroke={cityName === comparisonData.best ? '#10B981' :
+                                                        cityName === comparisonData.worst ? '#F59E0B' : '#3B82F6'}
+                                                    strokeWidth={3}
+                                                    dot={false}
+                                                    activeDot={{ r: 4, strokeWidth: 1 }}
+                                                />
+                                            </LineChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </div>
+
+                                {/* Data Table Section - Compact design */}
+                                <div className="flex-1 print:mt-2">
+                                    <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">
+                                        Detailed PM2.5 Data with Deviation Analysis
+                                    </h4>
+                                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 print:p-3">
+                                        <div className="mb-4 flex justify-between items-center print:mb-3">
+                                            <div className="text-lg font-semibold text-gray-700 print:text-base">
+                                                Average PM2.5: <span className="text-cyan-600">{fmtPM(cityStats?.mean_pm25)}</span>
+                                            </div>
