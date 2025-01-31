@@ -472,3 +472,35 @@ export default function PrintComparisonReport() {
                                                 <div className="text-gray-700 text-sm print:text-xs">
                                                     {llmReport.report?.healthAwarenessInsights?.shortTermExposureEffects?.healthyAdults}
                                                 </div>
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold text-gray-600 text-sm print:text-xs">Sensitive Groups:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.healthAwarenessInsights?.shortTermExposureEffects?.sensitiveGroups}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold text-gray-600 text-sm print:text-xs">Elderly & Children:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.healthAwarenessInsights?.shortTermExposureEffects?.elderlyAndChildren}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Long-term Implications */}
+                                    <div className="bg-gray-50 rounded-lg p-6 print:p-4">
+                                        <h5 className="text-lg font-semibold text-gray-700 mb-4 print:text-base">Long-term Health Implications</h5>
+                                        <ul className="space-y-2 print:space-y-1">
+                                            {llmReport.report?.healthAwarenessInsights?.longTermHealthImplications?.risks?.map((risk, index) => (
+                                                <li key={index} className="flex items-start text-sm print:text-xs">
+                                                    <span className="text-red-500 mr-2 print:mr-1">•</span>
+                                                    <span className="text-gray-700">{risk}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Regional Patterns and Trends */}
