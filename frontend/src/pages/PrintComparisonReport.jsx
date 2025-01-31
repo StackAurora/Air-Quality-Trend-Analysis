@@ -441,3 +441,34 @@ export default function PrintComparisonReport() {
                                     <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200 print:p-4">
                                         <div className="flex items-center justify-between mb-4">
                                             <div>
+                                                <div className="text-amber-600 text-lg font-semibold mb-2 print:text-base">
+                                                    {llmReport.report?.cityPerformanceBreakdown?.areasNeedingImprovement?.icon} NEEDS IMPROVEMENT
+                                                </div>
+                                                <div className="text-2xl font-bold text-gray-800 print:text-xl">
+                                                    {llmReport.report?.cityPerformanceBreakdown?.areasNeedingImprovement?.city}
+                                                </div>
+                                                <div className="text-amber-600 text-lg font-semibold print:text-base">
+                                                    {llmReport.report?.cityPerformanceBreakdown?.areasNeedingImprovement?.averagePM25}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-700 text-sm print:text-xs">
+                                            {llmReport.report?.cityPerformanceBreakdown?.areasNeedingImprovement?.healthRisks}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Health Awareness Insights */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Health Impact Assessment</h4>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 print:gap-4">
+                                    {/* Short-term Effects */}
+                                    <div className="bg-gray-50 rounded-lg p-6 print:p-4">
+                                        <h5 className="text-lg font-semibold text-gray-700 mb-4 print:text-base">Short-term Exposure Effects</h5>
+                                        <div className="space-y-3 print:space-y-2">
+                                            <div>
+                                                <div className="font-semibold text-gray-600 text-sm print:text-xs">Healthy Adults:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.healthAwarenessInsights?.shortTermExposureEffects?.healthyAdults}
+                                                </div>
