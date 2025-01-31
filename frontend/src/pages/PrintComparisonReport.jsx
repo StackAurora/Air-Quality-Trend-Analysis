@@ -409,3 +409,35 @@ export default function PrintComparisonReport() {
                                 <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-6 border border-blue-200 print:p-4">
                                     <p className="text-gray-700 text-lg leading-relaxed print:text-base">
                                         {llmReport.report?.executiveOverview?.summary || "Analysis in progress..."}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* City Performance Breakdown */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">City Performance Analysis</h4>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 print:gap-4">
+                                    {/* Top Performer */}
+                                    <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-6 border border-emerald-200 print:p-4">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div>
+                                                <div className="text-emerald-600 text-lg font-semibold mb-2 print:text-base">
+                                                    {llmReport.report?.cityPerformanceBreakdown?.topPerformer?.icon} TOP PERFORMER
+                                                </div>
+                                                <div className="text-2xl font-bold text-gray-800 print:text-xl">
+                                                    {llmReport.report?.cityPerformanceBreakdown?.topPerformer?.city}
+                                                </div>
+                                                <div className="text-emerald-600 text-lg font-semibold print:text-base">
+                                                    {llmReport.report?.cityPerformanceBreakdown?.topPerformer?.averagePM25}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-700 text-sm print:text-xs">
+                                            {llmReport.report?.cityPerformanceBreakdown?.topPerformer?.healthImplications}
+                                        </p>
+                                    </div>
+
+                                    {/* Areas Needing Improvement */}
+                                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200 print:p-4">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div>
