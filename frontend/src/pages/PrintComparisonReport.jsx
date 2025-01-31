@@ -378,3 +378,34 @@ export default function PrintComparisonReport() {
                                                             {row.pm25.toFixed(2)} µg/m³
                                                         </td>
                                                         <td className={`px-4 py-3 border-b border-gray-200 font-semibold print:px-3 print:py-2 ${
+                                                            row.deviation > 0 ? 'text-red-600' :
+                                                                row.deviation < 0 ? 'text-green-600' : 'text-gray-600'
+                                                        }`}>
+                                                            {row.deviationFormatted}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                })}
+
+                {/* ===== LLM REPORT PAGE: AI-Generated Analysis ===== */}
+                {llmReport && (
+                    <div className="print:break-before-page print:min-h-screen print:flex print:flex-col print:justify-start print:py-4">
+                        <div className="bg-white rounded-2xl shadow-xl p-8 print:shadow-none print:rounded-none print:p-6 print:h-full print:flex print:flex-col">
+                            <h3 className="text-3xl font-bold text-gray-800 mb-6 print:text-2xl print:text-center">
+                                {llmReport.report?.title || "AI-Generated Air Quality Analysis"}
+                            </h3>
+
+                            {/* Executive Overview */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Executive Overview</h4>
+                                <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-6 border border-blue-200 print:p-4">
+                                    <p className="text-gray-700 text-lg leading-relaxed print:text-base">
+                                        {llmReport.report?.executiveOverview?.summary || "Analysis in progress..."}
