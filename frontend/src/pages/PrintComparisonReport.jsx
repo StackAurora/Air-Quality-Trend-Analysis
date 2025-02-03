@@ -504,3 +504,35 @@ export default function PrintComparisonReport() {
                             </div>
 
                             {/* Regional Patterns and Trends */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Regional Patterns & Trends</h4>
+                                <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-6 border border-purple-200 print:p-4">
+                                    <p className="text-gray-700 text-lg leading-relaxed print:text-base">
+                                        {llmReport.report?.regionalPatternsAndTrends?.description}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Protective Recommendations */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Protective Recommendations</h4>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 print:gap-4">
+                                    {/* Immediate Actions */}
+                                    <div className="bg-red-50 rounded-lg p-6 border border-red-200 print:p-4">
+                                        <h5 className="text-lg font-semibold text-red-700 mb-4 print:text-base">Immediate Actions</h5>
+                                        <div className="space-y-3 print:space-y-2">
+                                            <div>
+                                                <div className="font-semibold text-red-600 text-sm print:text-xs">High PM2.5 Areas:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.protectiveRecommendations?.immediateActions?.highPM25Areas}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold text-red-600 text-sm print:text-xs">Indoor Air Quality:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.protectiveRecommendations?.immediateActions?.indoorAirQuality}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold text-red-600 text-sm print:text-xs">Vulnerable Groups:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
