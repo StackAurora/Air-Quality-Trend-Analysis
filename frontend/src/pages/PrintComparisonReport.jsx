@@ -662,3 +662,35 @@ export default function PrintComparisonReport() {
 
                     .print\\:hidden {
                         display: none !important;
+                    }
+
+                    .print\\:bg-white {
+                        background: white !important;
+                    }
+
+                    /* Ensure colors print correctly */
+                    .bg-gradient-to-r {
+                        background-image: none !important;
+                    }
+
+                    .from-cyan-600 {
+                        background-color: #0891b2 !important;
+                    }
+
+                    .to-purple-600 {
+                        background-color: #9333ea !important;
+                    }
+
+                    .bg-gradient-to-br {
+                        background-image: none !important;
+                    }
+
+                    .from-emerald-50 {
+                        background-color: #ecfdf5 !important;
+                    }
+
+                    .to-cyan-50 {
+                        background-color: #ecfeff !important;
+                    }
+
+                    .from-amber-50 {
