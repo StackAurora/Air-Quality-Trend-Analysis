@@ -788,3 +788,35 @@ export default function PrintComparisonReport() {
                     .print\\:w-full {
                         width: 100% !important;
                     }
+
+                    .print\\:h-full {
+                        height: 100% !important;
+                    }
+
+                    /* Remove shadows for print */
+                    .print\\:shadow-none {
+                        box-shadow: none !important;
+                    }
+
+                    .print\\:rounded-none {
+                        border-radius: 0 !important;
+                    }
+
+                    .print\\:text-center {
+                        text-align: center !important;
+                    }
+
+                    /* Table cell padding */
+                    .print\\:px-3 {
+                        padding-left: 0.75rem !important;
+                        padding-right: 0.75rem !important;
+                    }
+
+                    .print\\:py-2 {
+                        padding-top: 0.5rem !important;
+                        padding-bottom: 0.5rem !important;
+                    }
+
+                    /* Ensure proper spacing */
+                    .print\\:py-4 {
+                        padding-top: 1rem !important;
