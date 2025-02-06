@@ -820,3 +820,34 @@ export default function PrintComparisonReport() {
                     /* Ensure proper spacing */
                     .print\\:py-4 {
                         padding-top: 1rem !important;
+                        padding-bottom: 1rem !important;
+                    }
+
+                    /* Flex layout for chart pages */
+                    .print\\:flex-col {
+                        flex-direction: column !important;
+                    }
+
+                    .print\\:justify-start {
+                        justify-content: flex-start !important;
+                    }
+
+                    .print\\:flex-shrink-0 {
+                        flex-shrink: 0 !important;
+                    }
+
+                    .print\\:flex-1 {
+                        flex: 1 1 0% !important;
+                    }
+                }
+
+                /* Screen-only styles */
+                @media screen {
+                    .print\\:break-before-page {
+                        page-break: auto;
+                    }
+                }
+            `}</style>
+        </div>
+    )
+}
