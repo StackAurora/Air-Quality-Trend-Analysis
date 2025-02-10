@@ -188,3 +188,34 @@ export default function PrintForecastReport() {
                             <div className="border-t border-b border-gray-200 py-6 my-6 print:py-4 print:my-4">
                                 <h2 className="text-4xl font-bold text-gray-800 mb-3 print:text-3xl">
                                     AI Forecast Analysis Report
+                                </h2>
+                                <p className="text-gray-600 text-xl print:text-lg">
+                                    Predictive air quality analysis using {getModelDisplayName(selectedModel)}
+                                </p>
+                            </div>
+
+                            <div className="flex justify-center items-center space-x-8 text-gray-600 text-lg print:text-base print:space-x-6">
+                                <div className="flex items-center space-x-2">
+                                    <span>📅</span>
+                                    <span>Generated on {currentDate}</span>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <span>🔮</span>
+                                    <span>Forecast horizon: {horizonDays} days</span>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <span>🏙️</span>
+                                    <span>{cities?.length || 0} cities forecasted</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Executive Summary */}
+                    <div className="bg-white rounded-2xl shadow-xl p-6 mb-6 print:shadow-none print:rounded-none print:p-4 print:mb-4">
+                        <h3 className="text-3xl font-bold text-gray-800 mb-6 print:text-2xl">Executive Summary</h3>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 print:mb-4">
+                            <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-6 border border-emerald-200">
+                                <div className="flex items-center justify-between">
+                                    <div>
