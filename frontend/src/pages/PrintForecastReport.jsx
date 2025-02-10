@@ -125,3 +125,34 @@ export default function PrintForecastReport() {
         })
     }
 
+    // Get model display name
+    const getModelDisplayName = (model) => {
+        const models = {
+            'sarimax': 'SARIMAX (Fast, Lightweight)',
+            'prophet': 'Prophet (Heavy, Powerful)'
+        }
+        return models[model] || 'Unknown Model'
+    }
+
+    return (
+        <div className="min-h-screen bg-gray-50 print:bg-white w-screen">
+            {/* Header - Only visible on screen */}
+            <div className="bg-gradient-to-r from-green-600 to-cyan-600 text-white p-6 print:hidden">
+                <div className="w-full max-w-7xl mx-auto flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                        <button
+                            onClick={handleBack}
+                            className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors backdrop-blur-sm flex items-center space-x-2"
+                        >
+                            <span>←</span>
+                            <span>Back to Workspace</span>
+                        </button>
+                    </div>
+                    <div className="flex items-center space-x-4">
+                        <div className="text-right">
+                            <h1 className="text-3xl font-bold">AirSense</h1>
+                            <p className="text-green-100 text-lg">AI Forecast Report</p>
+                        </div>
+                        <button
+                            onClick={handlePrint}
+                            className="px-6 py-3 bg-white text-green-600 hover:bg-gray-100 rounded-lg font-semibold transition-all duration-200 shadow-lg hover:shadow-xl flex items-center space-x-2"
