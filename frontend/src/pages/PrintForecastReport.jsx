@@ -219,3 +219,35 @@ export default function PrintForecastReport() {
                             <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-6 border border-emerald-200">
                                 <div className="flex items-center justify-between">
                                     <div>
+                                        <div className="text-emerald-600 text-xl font-semibold mb-2 print:text-lg">BEST FORECAST</div>
+                                        <div className="text-3xl font-bold text-gray-800 print:text-2xl">{forecastData.best}</div>
+                                        <div className="text-emerald-600 text-base print:text-sm mt-2">Most favorable air quality outlook</div>
+                                    </div>
+                                    <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center print:w-14 print:h-14">
+                                        <span className="text-white text-2xl print:text-xl">📈</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="text-amber-600 text-xl font-semibold mb-2 print:text-lg">CHALLENGING FORECAST</div>
+                                        <div className="text-3xl font-bold text-gray-800 print:text-2xl">{forecastData.worst}</div>
+                                        <div className="text-amber-600 text-base print:text-sm mt-2">Requires monitoring and action</div>
+                                    </div>
+                                    <div className="w-16 h-16 bg-amber-500 rounded-full flex items-center justify-center print:w-14 print:h-14">
+                                        <span className="text-white text-2xl print:text-xl">📉</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-gray-50 rounded-lg p-6 print:p-4">
+                            <h4 className="font-semibold text-gray-800 mb-3 text-xl print:text-lg">Forecast Overview</h4>
+                            <div className="grid grid-cols-4 gap-6 print:gap-4">
+                                <div className="text-center">
+                                    <div className="text-3xl font-bold text-green-600 print:text-2xl">{cities?.length || 0}</div>
+                                    <div className="text-gray-600 text-base print:text-sm">Cities Forecasted</div>
+                                </div>
+                                <div className="text-center">
