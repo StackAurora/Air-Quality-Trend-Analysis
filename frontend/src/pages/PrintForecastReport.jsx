@@ -62,3 +62,34 @@ export default function PrintForecastReport() {
     useEffect(() => {
         generateLlmReport()
     }, [])
+
+    const handlePrint = () => {
+        window.print()
+    }
+
+    const handleBack = () => {
+        navigate('/workspace')
+    }
+
+    // Generate current date
+    const currentDate = new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    })
+
+    // Get individual charts data
+    const individualCharts = chartData?.individual ? Object.entries(chartData.individual) : []
+    
+    // Debug: Log the data structure
+    console.log('🔍 PrintForecastReport Debug:')
+    console.log('  chartData:', chartData)
+    console.log('  chartData.individual:', chartData?.individual)
+    console.log('  individualCharts:', individualCharts)
+    console.log('  forecastData:', forecastData)
+
+    // Function to calculate forecast table data
+    const getForecastTableData = (cityData, cityName) => {
+        if (!cityData || !Array.isArray(cityData) || cityData.length === 0 || !forecastData.summary[cityName]) return []
+
+        const averageForecast = forecastData.summary[cityName].mean_yhat
