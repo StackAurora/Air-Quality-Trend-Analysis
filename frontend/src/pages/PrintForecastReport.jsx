@@ -156,3 +156,35 @@ export default function PrintForecastReport() {
                         <button
                             onClick={handlePrint}
                             className="px-6 py-3 bg-white text-green-600 hover:bg-gray-100 rounded-lg font-semibold transition-all duration-200 shadow-lg hover:shadow-xl flex items-center space-x-2"
+                        >
+                            <span>📄</span>
+                            <span>Download Report</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Main Report Content */}
+            <div className="w-full max-w-7xl mx-auto p-6 print:p-0 print:max-w-none print:bg-white">
+                {/* ===== PAGE 1: Cover + Executive Summary + Detailed Statistics ===== */}
+                <div className="print:min-h-screen print:flex print:flex-col">
+                    {/* Cover Section */}
+                    <div className="bg-white rounded-2xl shadow-xl p-8 mb-6 print:shadow-none print:rounded-none print:p-6 print:mb-4">
+                        <div className="text-center">
+                            <div className="flex items-center justify-center mb-6 print:mb-4">
+                                <div className="w-20 h-20 rounded-2xl bg-gradient-to-r from-green-500 to-cyan-600 flex items-center justify-center mr-4 print:w-16 print:h-16">
+                                    <svg className="w-10 h-10 text-white print:w-8 print:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h1 className="text-5xl font-bold bg-gradient-to-r from-green-400 to-cyan-400 bg-clip-text text-transparent print:text-4xl print:text-black">
+                                        AirSense
+                                    </h1>
+                                    <p className="text-gray-600 mt-1 text-xl print:text-lg">AI-Powered Air Quality Forecasting</p>
+                                </div>
+                            </div>
+
+                            <div className="border-t border-b border-gray-200 py-6 my-6 print:py-4 print:my-4">
+                                <h2 className="text-4xl font-bold text-gray-800 mb-3 print:text-3xl">
+                                    AI Forecast Analysis Report
