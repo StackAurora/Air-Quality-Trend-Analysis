@@ -93,3 +93,35 @@ export default function PrintForecastReport() {
         if (!cityData || !Array.isArray(cityData) || cityData.length === 0 || !forecastData.summary[cityName]) return []
 
         const averageForecast = forecastData.summary[cityName].mean_yhat
+
+        return cityData.map((entry, index) => {
+            const deviation = entry.yhat - averageForecast
+            
+            // Format the timestamp to show day and time
+            let timeLabel = `Day ${index + 1}`;
+            if (entry.ts) {
+                try {
+                    const date = new Date(entry.ts);
+                    const dayNumber = Math.floor(index / 24) + 1;
+                    const hour = date.getHours();
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    const hour12 = hour % 12 || 12;
+                    const timeStr = `${hour12}:${date.getMinutes().toString().padStart(2, '0')} ${ampm}`;
+                    timeLabel = `Day ${dayNumber} @ ${timeStr}`;
+                } catch (e) {
+                    // Fallback to original format if timestamp parsing fails
+                    timeLabel = `Day ${index + 1}`;
+                }
+            }
+            
+            return {
+                day: timeLabel,
+                forecast: entry.yhat,
+                lowerBound: entry.yhat_lower || entry.yhat,
+                upperBound: entry.yhat_upper || entry.yhat,
+                deviation: deviation,
+                deviationFormatted: `${deviation >= 0 ? '+' : ''}${deviation.toFixed(2)} µg/m³`
+            }
+        })
+    }
+
