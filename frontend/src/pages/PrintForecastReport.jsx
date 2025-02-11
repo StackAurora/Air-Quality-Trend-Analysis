@@ -314,3 +314,34 @@ export default function PrintForecastReport() {
                     </div>
                 </div>
 
+                {/* ===== CHART PAGES: One chart + table per page ===== */}
+                {individualCharts.map(([cityName, chartData], index) => {
+                    // Debug: Log each city's data
+                    console.log(`📊 Processing ${cityName}:`, chartData)
+                    
+                    // Ensure chartData is a valid array
+                    const validChartData = Array.isArray(chartData) && chartData.length > 0
+                        ? chartData.map(item => ({
+                            ts: item.ts,
+                            yhat: Number(item.yhat ?? item.y ?? 0),
+                            yhat_lower: Math.max(0, Number(item.yhat_lower ?? item.lower ?? item.yhat ?? 0)),
+                            yhat_upper: Math.max(0, Number(item.yhat_upper ?? item.upper ?? item.yhat ?? 0))
+                        }))
+                        : []
+                    
+                    console.log(`📈 Valid chart data for ${cityName}:`, validChartData)
+                    
+                    const tableData = getForecastTableData(validChartData, cityName)
+                    const cityStats = forecastData.summary[cityName]
+
+                    return (
+                        <div key={cityName} className="print:break-before-page print:min-h-screen print:flex print:flex-col print:justify-start print:py-4">
+                            <div className="bg-white rounded-2xl shadow-xl p-8 mb-8 print:shadow-none print:rounded-none print:p-6 print:mb-0 print:h-full print:flex print:flex-col">
+                                <h3 className="text-3xl font-bold text-gray-800 mb-6 print:text-2xl print:text-center">
+                                    AI Forecast Analysis: {cityName}
+                                </h3>
+
+                                {/* Chart Section - Reduced height */}
+                                <div className="mb-6 print:mb-4 flex-shrink-0">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h4 className="text-2xl font-semibold text-gray-700 print:text-xl">
