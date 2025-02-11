@@ -282,3 +282,35 @@ export default function PrintForecastReport() {
                                         <h4 className="font-bold text-gray-800 text-xl print:text-lg">{city}</h4>
                                         <div className={`w-4 h-4 rounded-full ${
                                             city === forecastData.best ? 'bg-emerald-500' :
+                                                city === forecastData.worst ? 'bg-amber-500' :
+                                                    'bg-green-500'
+                                        }`} />
+                                    </div>
+
+                                    <div className="space-y-3 print:space-y-2">
+                                        <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                                            <span className="text-gray-600 text-base print:text-sm">Average Forecast</span>
+                                            <span className="font-semibold text-gray-800 text-base print:text-sm">{fmtPM(stats.mean_yhat)}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                                            <span className="text-gray-600 text-base print:text-sm">Forecast Points</span>
+                                            <span className="font-semibold text-gray-800 text-base print:text-sm">{stats.n_points}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-gray-600 text-base print:text-sm">Model Used</span>
+                                            <div className="text-right">
+                                                <div className="font-semibold text-gray-800 text-base print:text-sm">
+                                                    {getModelDisplayName(selectedModel)}
+                                                </div>
+                                                <div className="text-gray-500 text-sm print:text-xs">
+                                                    AI Prediction
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
