@@ -345,3 +345,35 @@ export default function PrintForecastReport() {
                                 <div className="mb-6 print:mb-4 flex-shrink-0">
                                     <div className="flex items-center justify-between mb-4">
                                         <h4 className="text-2xl font-semibold text-gray-700 print:text-xl">
+                                            PM2.5 Forecast Trend
+                                        </h4>
+                                        <div className={`px-4 py-2 rounded-full text-lg font-semibold print:text-base ${
+                                            cityName === forecastData.best ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
+                                                cityName === forecastData.worst ? 'bg-amber-100 text-amber-800 border border-amber-300' :
+                                                    'bg-green-100 text-green-800 border border-green-300'
+                                        }`}>
+                                            {cityName === forecastData.best ? 'Best Forecast' :
+                                                cityName === forecastData.worst ? 'Challenging Forecast' : 'Average Forecast'}
+                                        </div>
+                                    </div>
+                                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 print:p-3">
+                                        {validChartData.length > 0 ? (
+                                            <ResponsiveContainer width="100%" height={300} className="print:h-64">
+                                                <LineChart data={validChartData}>
+                                                <CartesianGrid strokeDasharray="3 3" stroke="#D1D5DB" />
+                                                <XAxis
+                                                    dataKey="ts"
+                                                    tick={{ fontSize: 14, fill: "#374151", fontWeight: 'bold' }}
+                                                    axisLine={{ stroke: '#9CA3AF', strokeWidth: 1 }}
+                                                    height={40}
+                                                />
+                                                <YAxis
+                                                    tick={{ fontSize: 14, fill: "#374151", fontWeight: 'bold' }}
+                                                    axisLine={{ stroke: '#9CA3AF', strokeWidth: 1 }}
+                                                    tickFormatter={(v) => `${v} µg/m³`}
+                                                    width={60}
+                                                />
+                                                <Tooltip
+                                                    contentStyle={{
+                                                        backgroundColor: '#F9FAFB',
+                                                        border: '1px solid #D1D5DB',
