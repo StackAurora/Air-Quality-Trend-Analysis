@@ -251,3 +251,34 @@ export default function PrintForecastReport() {
                                     <div className="text-gray-600 text-base print:text-sm">Cities Forecasted</div>
                                 </div>
                                 <div className="text-center">
+                                    <div className="text-3xl font-bold text-green-600 print:text-2xl">{horizonDays}</div>
+                                    <div className="text-gray-600 text-base print:text-sm">Forecast Days</div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-3xl font-bold text-green-600 print:text-2xl">{trainDays}</div>
+                                    <div className="text-gray-600 text-base print:text-sm">Training Days</div>
+                                </div>
+                                <div className="text-center">
+                                    <div className="text-3xl font-bold text-green-600 print:text-2xl">
+                                        {Object.values(forecastData.summary || {}).reduce((acc, city) => acc + (city.n_points || 0), 0)}
+                                    </div>
+                                    <div className="text-gray-600 text-base print:text-sm">Forecast Points</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Detailed Statistics */}
+                    <div className="bg-white rounded-2xl shadow-xl p-6 flex-1 print:shadow-none print:rounded-none print:p-4">
+                        <h3 className="text-3xl font-bold text-gray-800 mb-6 print:text-2xl">Detailed Forecast Statistics</h3>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 print:gap-4">
+                            {Object.entries(forecastData.summary || {}).map(([city, stats]) => (
+                                <div
+                                    key={city}
+                                    className="bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-lg p-6 print:p-4"
+                                >
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h4 className="font-bold text-gray-800 text-xl print:text-lg">{city}</h4>
+                                        <div className={`w-4 h-4 rounded-full ${
+                                            city === forecastData.best ? 'bg-emerald-500' :
