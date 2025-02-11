@@ -377,3 +377,34 @@ export default function PrintForecastReport() {
                                                     contentStyle={{
                                                         backgroundColor: '#F9FAFB',
                                                         border: '1px solid #D1D5DB',
+                                                        borderRadius: '8px',
+                                                        color: '#374151',
+                                                        fontSize: '16px',
+                                                        fontWeight: 'bold'
+                                                    }}
+                                                    formatter={(value, name) => [`${value} µg/m³`, name]}
+                                                />
+                                                {showCI && (
+                                                    <>
+                                                        <Line
+                                                            type="monotone"
+                                                            dataKey="yhat_upper"
+                                                            stroke={cityName === forecastData.best ? '#10B981' :
+                                                                cityName === forecastData.worst ? '#F59E0B' : '#3B82F6'}
+                                                            strokeDasharray="4 3"
+                                                            opacity={0.7}
+                                                            dot={false}
+                                                        />
+                                                        <Line
+                                                            type="monotone"
+                                                            dataKey="yhat_lower"
+                                                            stroke={cityName === forecastData.best ? '#10B981' :
+                                                                cityName === forecastData.worst ? '#F59E0B' : '#3B82F6'}
+                                                            strokeDasharray="4 3"
+                                                            opacity={0.4}
+                                                            dot={false}
+                                                        />
+                                                    </>
+                                                )}
+                                                <Line
+                                                    type="monotone"
