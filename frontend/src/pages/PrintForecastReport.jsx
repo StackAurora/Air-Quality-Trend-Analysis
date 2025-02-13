@@ -471,3 +471,35 @@ export default function PrintForecastReport() {
                                                         <td className="px-4 py-3 border-b border-gray-200 font-semibold text-gray-700 print:px-3 print:py-2">
                                                             {row.day}
                                                         </td>
+                                                        <td className="px-4 py-3 border-b border-gray-200 text-gray-700 print:px-3 print:py-2">
+                                                            {row.forecast.toFixed(2)} µg/m³
+                                                        </td>
+                                                        <td className="px-4 py-3 border-b border-gray-200 text-gray-700 print:px-3 print:py-2">
+                                                            {row.lowerBound.toFixed(2)} - {row.upperBound.toFixed(2)} µg/m³
+                                                        </td>
+                                                        <td className={`px-4 py-3 border-b border-gray-200 font-semibold print:px-3 print:py-2 ${
+                                                            row.deviation > 0 ? 'text-red-600' :
+                                                                row.deviation < 0 ? 'text-green-600' : 'text-gray-600'
+                                                        }`}>
+                                                            {row.deviationFormatted}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                            </>
+                                        ) : (
+                                            <div className="text-center py-8 text-gray-500">
+                                                <div className="text-lg font-medium mb-2">No Forecast Data Available</div>
+                                                <div className="text-sm">Unable to generate forecast table for {cityName}</div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                })}
+
+                {/* ===== LLM REPORT PAGE: AI-Generated Forecast Analysis ===== */}
