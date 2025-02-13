@@ -503,3 +503,34 @@ export default function PrintForecastReport() {
                 })}
 
                 {/* ===== LLM REPORT PAGE: AI-Generated Forecast Analysis ===== */}
+                {llmReport && (
+                    <div className="print:break-before-page print:min-h-screen print:flex print:flex-col print:justify-start print:py-4">
+                        <div className="bg-white rounded-2xl shadow-xl p-8 print:shadow-none print:rounded-none print:p-6 print:h-full print:flex print:flex-col">
+                            <h3 className="text-3xl font-bold text-gray-800 mb-6 print:text-2xl print:text-center">
+                                {llmReport.report?.title || "AI-Generated Forecast Analysis"}
+                            </h3>
+
+                            {/* Executive Overview */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Forecast Overview</h4>
+                                <div className="bg-gradient-to-r from-green-50 to-cyan-50 rounded-lg p-6 border border-green-200 print:p-4">
+                                    <p className="text-gray-700 text-lg leading-relaxed print:text-base">
+                                        {llmReport.report?.executiveOverview?.summary || "Analysis in progress..."}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Forecast Performance Analysis */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Forecast Performance Analysis</h4>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 print:gap-4">
+                                    {/* Best Forecast */}
+                                    <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-6 border border-emerald-200 print:p-4">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div>
+                                                <div className="text-emerald-600 text-lg font-semibold mb-2 print:text-base">
+                                                    {llmReport.report?.forecastPerformance?.bestForecast?.icon} BEST FORECAST
+                                                </div>
+                                                <div className="text-2xl font-bold text-gray-800 print:text-xl">
+                                                    {llmReport.report?.forecastPerformance?.bestForecast?.city}
+                                                </div>
