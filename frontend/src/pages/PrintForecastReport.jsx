@@ -408,3 +408,35 @@ export default function PrintForecastReport() {
                                                 )}
                                                 <Line
                                                     type="monotone"
+                                                    dataKey="yhat"
+                                                    stroke={cityName === forecastData.best ? '#10B981' :
+                                                        cityName === forecastData.worst ? '#F59E0B' : '#3B82F6'}
+                                                    strokeWidth={3}
+                                                    dot={false}
+                                                    activeDot={{ r: 4, strokeWidth: 1 }}
+                                                />
+                                            </LineChart>
+                                        </ResponsiveContainer>
+                                        ) : (
+                                            <div className="flex items-center justify-center h-64 text-gray-500">
+                                                <div className="text-center">
+                                                    <div className="text-lg font-medium mb-2">No Forecast Data Available</div>
+                                                    <div className="text-sm">Unable to generate chart for {cityName}</div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Data Table Section - Compact design */}
+                                <div className="flex-1 print:mt-2">
+                                    <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">
+                                        Detailed Forecast Data with Confidence Intervals
+                                    </h4>
+                                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 print:p-3">
+                                        {tableData.length > 0 ? (
+                                            <>
+                                                <div className="mb-4 flex justify-between items-center print:mb-3">
+                                                    <div className="text-lg font-semibold text-gray-700 print:text-base">
+                                                        Average Forecast: <span className="text-green-600">{fmtPM(cityStats?.mean_yhat)}</span>
+                                                    </div>
