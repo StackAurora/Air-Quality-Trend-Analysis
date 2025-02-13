@@ -534,3 +534,35 @@ export default function PrintForecastReport() {
                                                 <div className="text-2xl font-bold text-gray-800 print:text-xl">
                                                     {llmReport.report?.forecastPerformance?.bestForecast?.city}
                                                 </div>
+                                                <div className="text-emerald-600 text-lg font-semibold print:text-base">
+                                                    {llmReport.report?.forecastPerformance?.bestForecast?.averageForecast}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-700 text-sm print:text-xs">
+                                            {llmReport.report?.forecastPerformance?.bestForecast?.forecastImplications}
+                                        </p>
+                                    </div>
+
+                                    {/* Challenging Forecast */}
+                                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200 print:p-4">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div>
+                                                <div className="text-amber-600 text-lg font-semibold mb-2 print:text-base">
+                                                    {llmReport.report?.forecastPerformance?.challengingForecast?.icon} CHALLENGING FORECAST
+                                                </div>
+                                                <div className="text-2xl font-bold text-gray-800 print:text-xl">
+                                                    {llmReport.report?.forecastPerformance?.challengingForecast?.city}
+                                                </div>
+                                                <div className="text-amber-600 text-lg font-semibold print:text-base">
+                                                    {llmReport.report?.forecastPerformance?.challengingForecast?.averageForecast}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-700 text-sm print:text-xs">
+                                            {llmReport.report?.forecastPerformance?.challengingForecast?.forecastRisks}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
