@@ -566,3 +566,34 @@ export default function PrintForecastReport() {
                                 </div>
                             </div>
 
+                            {/* Model Performance Insights */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Model Performance Insights</h4>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 print:gap-4">
+                                    {/* Model Accuracy */}
+                                    <div className="bg-gray-50 rounded-lg p-6 print:p-4">
+                                        <h5 className="text-lg font-semibold text-gray-700 mb-4 print:text-base">Model Accuracy Assessment</h5>
+                                        <div className="space-y-3 print:space-y-2">
+                                            <div>
+                                                <div className="font-semibold text-gray-600 text-sm print:text-xs">Confidence Level:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.modelPerformance?.confidenceLevel}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold text-gray-600 text-sm print:text-xs">Prediction Reliability:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.modelPerformance?.predictionReliability}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold text-gray-600 text-sm print:text-xs">Model Type:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.modelPerformance?.modelType}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Forecast Trends */}
+                                    <div className="bg-gray-50 rounded-lg p-6 print:p-4">
