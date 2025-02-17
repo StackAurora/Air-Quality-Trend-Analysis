@@ -692,3 +692,34 @@ export default function PrintForecastReport() {
                         </div>
                     </div>
                 )}
+
+                {/* Loading State for LLM Report */}
+                {isGeneratingReport && (
+                    <div className="print:break-before-page print:min-h-screen print:flex print:flex-col print:justify-center print:items-center">
+                        <div className="bg-white rounded-2xl shadow-xl p-8 print:shadow-none print:rounded-none print:p-6 print:h-full print:flex print:flex-col print:justify-center print:items-center">
+                            <div className="text-center">
+                                <div className="w-16 h-16 mx-auto mb-6 print:w-12 print:h-12">
+                                    <div className="w-full h-full border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+                                </div>
+                                <h3 className="text-2xl font-bold text-gray-800 mb-4 print:text-xl">Generating AI Forecast Analysis</h3>
+                                <p className="text-gray-600 text-lg print:text-base">
+                                    Our AI is analyzing the forecast data and generating comprehensive insights...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Error State for LLM Report */}
+                {reportError && (
+                    <div className="print:break-before-page print:min-h-screen print:flex print:flex-col print:justify-center print:items-center">
+                        <div className="bg-white rounded-2xl shadow-xl p-8 print:shadow-none print:rounded-none print:p-6 print:h-full print:flex print:flex-col print:justify-center print:items-center">
+                            <div className="text-center">
+                                <div className="w-16 h-16 mx-auto mb-6 print:w-12 print:h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                    <span className="text-red-500 text-2xl print:text-xl">⚠️</span>
+                                </div>
+                                <h3 className="text-2xl font-bold text-gray-800 mb-4 print:text-xl">AI Analysis Unavailable</h3>
+                                <p className="text-gray-600 text-lg print:text-base mb-4">
+                                    {reportError}
+                                </p>
+                                <button
