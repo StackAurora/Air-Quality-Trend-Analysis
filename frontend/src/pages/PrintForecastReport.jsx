@@ -597,3 +597,35 @@ export default function PrintForecastReport() {
 
                                     {/* Forecast Trends */}
                                     <div className="bg-gray-50 rounded-lg p-6 print:p-4">
+                                        <h5 className="text-lg font-semibold text-gray-700 mb-4 print:text-base">Forecast Trends & Patterns</h5>
+                                        <ul className="space-y-2 print:space-y-1">
+                                            {llmReport.report?.forecastTrends?.patterns?.map((pattern, index) => (
+                                                <li key={index} className="flex items-start text-sm print:text-xs">
+                                                    <span className="text-blue-500 mr-2 print:mr-1">•</span>
+                                                    <span className="text-gray-700">{pattern}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Health Impact Forecast */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Health Impact Forecast</h4>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 print:gap-4">
+                                    {/* Short-term Health Risks */}
+                                    <div className="bg-red-50 rounded-lg p-6 border border-red-200 print:p-4">
+                                        <h5 className="text-lg font-semibold text-red-700 mb-4 print:text-base">Short-term Health Risks</h5>
+                                        <div className="space-y-3 print:space-y-2">
+                                            <div>
+                                                <div className="font-semibold text-red-600 text-sm print:text-xs">High Risk Areas:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.healthImpact?.shortTermRisks?.highRiskAreas}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="font-semibold text-red-600 text-sm print:text-xs">Vulnerable Groups:</div>
+                                                <div className="text-gray-700 text-sm print:text-xs">
+                                                    {llmReport.report?.healthImpact?.shortTermRisks?.vulnerableGroups}
+                                                </div>
