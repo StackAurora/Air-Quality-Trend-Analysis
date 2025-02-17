@@ -660,3 +660,35 @@ export default function PrintForecastReport() {
                                                 <li key={index} className="flex items-start text-sm print:text-xs">
                                                     <span className="text-blue-500 mr-2 print:mr-1">•</span>
                                                     <span className="text-gray-700">{action}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    {/* Long-term Planning */}
+                                    <div className="bg-purple-50 rounded-lg p-6 border border-purple-200 print:p-4">
+                                        <h5 className="text-lg font-semibold text-purple-700 mb-4 print:text-base">Long-term Planning</h5>
+                                        <ul className="space-y-2 print:space-y-1">
+                                            {llmReport.report?.recommendations?.longTermPlanning?.map((plan, index) => (
+                                                <li key={index} className="flex items-start text-sm print:text-xs">
+                                                    <span className="text-purple-500 mr-2 print:mr-1">•</span>
+                                                    <span className="text-gray-700">{plan}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Forecast Uncertainty Assessment */}
+                            <div className="mb-8 print:mb-6">
+                                <h4 className="text-2xl font-semibold text-gray-700 mb-4 print:text-xl">Forecast Uncertainty Assessment</h4>
+                                <div className="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg p-6 border border-yellow-200 print:p-4">
+                                    <p className="text-gray-700 text-lg leading-relaxed print:text-base">
+                                        {llmReport.report?.uncertaintyAssessment?.description}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
