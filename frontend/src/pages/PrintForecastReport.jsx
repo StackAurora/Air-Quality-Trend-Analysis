@@ -786,3 +786,35 @@ export default function PrintForecastReport() {
                     .print\\:hidden {
                         display: none !important;
                     }
+
+                    .print\\:bg-white {
+                        background: white !important;
+                    }
+
+                    /* Ensure colors print correctly */
+                    .bg-gradient-to-r {
+                        background-image: none !important;
+                    }
+
+                    .from-green-600 {
+                        background-color: #059669 !important;
+                    }
+
+                    .to-cyan-600 {
+                        background-color: #0891b2 !important;
+                    }
+
+                    .bg-gradient-to-br {
+                        background-image: none !important;
+                    }
+
+                    .from-emerald-50 {
+                        background-color: #ecfdf5 !important;
+                    }
+
+                    .to-green-50 {
+                        background-color: #f0fdf4 !important;
+                    }
+
+                    .from-amber-50 {
+                        background-color: #fffbeb !important;
