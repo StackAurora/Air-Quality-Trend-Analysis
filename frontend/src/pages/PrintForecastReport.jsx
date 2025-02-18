@@ -755,3 +755,34 @@ export default function PrintForecastReport() {
                         </div>
                     </div>
                 </div>
+            </div>
+
+            {/* Enhanced Print Styles */}
+            <style jsx>{`
+                @media print {
+                    @page {
+                        margin: 0.5cm;
+                        size: A4;
+                    }
+
+                    body {
+                        margin: 0;
+                        padding: 0;
+                        background: white !important;
+                        font-family: 'Inter', 'Segoe UI', sans-serif;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
+                    }
+
+                    .print\\:break-before-page {
+                        page-break-before: always;
+                        break-before: page;
+                    }
+
+                    .print\\:min-h-screen {
+                        min-height: 100vh;
+                    }
+
+                    .print\\:hidden {
+                        display: none !important;
+                    }
