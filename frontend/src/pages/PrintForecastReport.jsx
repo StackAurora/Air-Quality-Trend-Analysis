@@ -818,3 +818,34 @@ export default function PrintForecastReport() {
 
                     .from-amber-50 {
                         background-color: #fffbeb !important;
+                    }
+
+                    .to-orange-50 {
+                        background-color: #fff7ed !important;
+                    }
+
+                    /* Larger typography scaling for print */
+                    .print\\:text-4xl {
+                        font-size: 2rem !important;
+                        line-height: 1.2 !important;
+                    }
+
+                    .print\\:text-3xl {
+                        font-size: 1.75rem !important;
+                        line-height: 1.3 !important;
+                    }
+
+                    .print\\:text-2xl {
+                        font-size: 1.5rem !important;
+                        line-height: 1.3 !important;
+                    }
+
+                    .print\\:text-xl {
+                        font-size: 1.25rem !important;
+                        line-height: 1.4 !important;
+                    }
+
+                    .print\\:text-lg {
+                        font-size: 1.125rem !important;
+                        line-height: 1.4 !important;
+                    }
