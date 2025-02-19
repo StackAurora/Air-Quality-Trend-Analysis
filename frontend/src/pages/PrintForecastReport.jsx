@@ -881,3 +881,34 @@ export default function PrintForecastReport() {
                     .print\\:p-8 {
                         padding: 2rem !important;
                     }
+
+                    .print\\:mb-0 {
+                        margin-bottom: 0 !important;
+                    }
+
+                    .print\\:mb-2 {
+                        margin-bottom: 0.5rem !important;
+                    }
+
+                    .print\\:mb-3 {
+                        margin-bottom: 0.75rem !important;
+                    }
+
+                    .print\\:mb-4 {
+                        margin-bottom: 1rem !important;
+                    }
+
+                    .print\\:mt-2 {
+                        margin-top: 0.5rem !important;
+                    }
+
+                    /* Chart sizing */
+                    .print\\:h-64 {
+                        height: 16rem !important;
+                    }
+
+                    /* Full width/height for final page */
+                    .print\\:w-full {
+                        width: 100% !important;
+                    }
+
