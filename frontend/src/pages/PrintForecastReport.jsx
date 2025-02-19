@@ -849,3 +849,35 @@ export default function PrintForecastReport() {
                         font-size: 1.125rem !important;
                         line-height: 1.4 !important;
                     }
+
+                    .print\\:text-base {
+                        font-size: 1rem !important;
+                        line-height: 1.5 !important;
+                    }
+
+                    .print\\:text-sm {
+                        font-size: 0.875rem !important;
+                        line-height: 1.5 !important;
+                    }
+
+                    .print\\:text-xs {
+                        font-size: 0.75rem !important;
+                        line-height: 1.5 !important;
+                    }
+
+                    /* Layout adjustments */
+                    .print\\:p-3 {
+                        padding: 0.75rem !important;
+                    }
+
+                    .print\\:p-4 {
+                        padding: 1rem !important;
+                    }
+
+                    .print\\:p-6 {
+                        padding: 1.5rem !important;
+                    }
+
+                    .print\\:p-8 {
+                        padding: 2rem !important;
+                    }
