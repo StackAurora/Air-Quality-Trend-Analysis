@@ -261,3 +261,46 @@ function FAQSection() {
             key={index}
             className="bg-gray-900/40 backdrop-blur-xl rounded-2xl border border-gray-700/30 p-6 hover:border-cyan-500/30 transition-all duration-300"
             initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: index * 0.1 }}
+          >
+            <h3 className="text-lg font-semibold text-white mb-3">{faq.question}</h3>
+            <p className="text-gray-400 leading-relaxed">{faq.answer}</p>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-gray-800 bg-gray-900/50 backdrop-blur-xl">
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        <div className="flex flex-col md:flex-row justify-between items-center">
+          <div className="flex items-center gap-3 mb-6 md:mb-0">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-600 flex items-center justify-center">
+              <CloudIcon />
+            </div>
+            <span className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+              AirSense
+            </span>
+          </div>
+          <div className="flex gap-8 text-gray-400">
+            {["Privacy", "Terms", "Contact", "Docs"].map((item) => (
+              <button key={item} className="hover:text-white transition-colors duration-200">
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+          <p>© 2024 AirQuality AI. All rights reserved. Building cleaner, healthier cities through data intelligence.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+
+
