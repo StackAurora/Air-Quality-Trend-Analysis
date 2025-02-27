@@ -217,3 +217,47 @@ function PricingSection({ onNavigateToWorkspace }) {
                 <span className="text-4xl font-bold text-white">{plan.price}</span>
                 <span className="text-gray-400">{plan.period}</span>
               </div>
+            </div>
+            <div className="space-y-4 mb-8">
+              {Object.entries(plan.features).map(([key, value]) => (
+                <div key={key} className="flex items-center justify-between text-sm">
+                  <span className="text-gray-400 capitalize">{key.replace(/([A-Z])/g, ' $1').toLowerCase()}:</span>
+                  <span className="text-white font-medium text-right">{value}</span>
+                </div>
+              ))}
+            </div>
+            <AuroraButton onClick={plan.name === 'Free' ? onNavigateToWorkspace : undefined} variant={plan.variant} className="w-full justify-center">
+              {plan.cta}
+            </AuroraButton>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FAQSection() {
+  const faqs = [
+    { question: "How accurate is the air quality data?", answer: "Our data is sourced from multiple reliable environmental monitoring stations and validated through advanced algorithms for maximum accuracy." },
+    { question: "Can I integrate with my existing systems?", answer: "Yes, we provide comprehensive API access for seamless integration with your existing environmental monitoring systems." },
+    { question: "What cities are currently supported?", answer: "We support major cities worldwide with continuous expansion. Contact us for specific city availability." },
+    { question: "How often is the data updated?", answer: "Data is updated in real-time with most sources providing updates every 15-30 minutes." },
+  ];
+  return (
+    <section className="py-20 px-6 max-w-4xl mx-auto">
+      <div className="text-center mb-16">
+        <motion.h2
+          className="text-4xl md:text-5xl font-bold text-white mb-4"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          Frequently Asked <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Questions</span>
+        </motion.h2>
+      </div>
+      <div className="space-y-6">
+        {faqs.map((faq, index) => (
+          <motion.div
+            key={index}
+            className="bg-gray-900/40 backdrop-blur-xl rounded-2xl border border-gray-700/30 p-6 hover:border-cyan-500/30 transition-all duration-300"
+            initial={{ opacity: 0, x: -20 }}
