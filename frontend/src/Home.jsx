@@ -173,3 +173,47 @@ function PricingSection({ onNavigateToWorkspace }) {
   ];
 
   return (
+    <section className="py-20 px-6 max-w-7xl mx-auto">
+      <div className="text-center mb-16">
+        <motion.h2
+          className="text-4xl md:text-5xl font-bold text-white mb-4"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          Pricing & <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Plans</span>
+        </motion.h2>
+        <motion.p
+          className="text-xl text-gray-300 max-w-2xl mx-auto"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        >
+          Choose the plan that fits your air-quality analytics needs. Upgrade anytime.
+        </motion.p>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        {plans.map((plan, index) => (
+          <motion.div
+            key={plan.name}
+            className={`relative bg-gray-900/40 backdrop-blur-xl rounded-2xl border ${
+              plan.popular ? "border-cyan-500/50 shadow-2xl shadow-cyan-500/20" : "border-gray-700/30"
+            } p-8`}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: index * 0.2 }}
+            whileHover={{ y: -5 }}
+          >
+            {plan.popular && (
+              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                <span className="bg-gradient-to-r from-cyan-500 to-purple-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                  Most Popular
+                </span>
+              </div>
+            )}
+            <div className="text-center mb-8">
+              <h3 className="text-2xl font-bold text-white mb-2">{plan.name}</h3>
+              <div className="flex items-baseline justify-center gap-2 mb-2">
+                <span className="text-4xl font-bold text-white">{plan.price}</span>
+                <span className="text-gray-400">{plan.period}</span>
+              </div>
