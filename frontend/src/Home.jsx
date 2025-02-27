@@ -130,3 +130,46 @@ function ServicesSection() {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: index * 0.1 }}
+            whileHover={{ y: -5, scale: 1.02 }}
+          >
+            <div className={`w-12 h-12 rounded-lg bg-gradient-to-r ${service.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
+              <service.icon className="w-6 h-6 text-white" />
+            </div>
+            <h3 className="text-xl font-semibold text-white mb-3">{service.title}</h3>
+            <p className="text-gray-400 leading-relaxed">{service.description}</p>
+          </motion.div>
+        ))}
+        <motion.div
+          className="bg-gradient-to-br from-cyan-500/10 to-purple-500/10 backdrop-blur-xl rounded-2xl border border-cyan-500/20 p-6 md:col-span-2 lg:col-span-1"
+          initial={{ opacity: 0, scale: 0.9 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.5 }}
+        >
+          <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center mb-4">
+            <CpuIcon className="w-6 h-6 text-white" />
+          </div>
+          <h3 className="text-xl font-semibold text-white mb-3">Advanced Analytics</h3>
+          <p className="text-gray-300 leading-relaxed mb-4">
+            Leverage cutting-edge AI and machine learning for deep environmental insights
+          </p>
+          <div className="flex gap-2 flex-wrap">
+            {["Real-time", "Predictive", "Multi-city", "Historical"].map((tag) => (
+              <span key={tag} className="px-3 py-1 bg-gray-800/50 rounded-full text-xs text-cyan-300 border border-cyan-500/30">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function PricingSection({ onNavigateToWorkspace }) {
+  const plans = [
+    { name: "Free", price: "$0", period: "Per month", popular: false, features: { cities: "1 city per request", lookback: "7 days scrape lookback", forecasting: "Not available", confidence: "✗ Confidence intervals", reports: "✗ PDF report generator", agent: "No agentic planner", api: "Rate-limited API access", support: "Community support" }, cta: "Get Started", variant: "secondary" },
+    { name: "Pro", price: "$19.99", period: "Per month", popular: true, features: { cities: "Up to 3 cities", lookback: "30 days scrape lookback", forecasting: "Yes 💹 up to 7-day horizon", confidence: "Included Confidence intervals", reports: "Basic PDF reports", agent: "No agentic planner", api: "Standard API access", support: "Priority support" }, cta: "Start Pro", variant: "primary" },
+    { name: "Enterprise", price: "$499.99", period: "Billed annually", popular: false, features: { cities: "Unlimited cities", lookback: "90 days scrape lookback", forecasting: "Yes 💹 up to 30-day horizon", confidence: "Included Confidence intervals", reports: "Branded, multi-chart reports", agent: "Full agentic planner", api: "Priority + SLA API access", support: "Priority support" }, cta: "Contact Sales", variant: "success" },
+  ];
+
+  return (
