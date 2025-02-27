@@ -40,3 +40,44 @@ const MessageIcon = () => (
     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
     </svg>
+);
+
+const ArrowRightIcon = () => (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+    </svg>
+);
+
+function prettyStep(step, idx) {
+    const { name, arguments: args = {} } = step || {};
+    const parts = [];
+    if (args.city) parts.push(`city: ${args.city}`);
+    if (Array.isArray(args.cities)) parts.push(`cities: ${args.cities.join(", ")}`);
+    if (args.days != null) parts.push(`days: ${args.days}`);
+    if (args.horizonDays != null) parts.push(`horizon: ${args.horizonDays}d`);
+    if (args.trainDays != null) parts.push(`train: ${args.trainDays}d`);
+    return (
+        <div key={idx} className="flex items-center gap-2 py-1">
+      <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-200">
+        {idx + 1}
+      </span>
+            <span className="text-amber-100 font-medium">{name}</span>
+            {parts.length > 0 && (
+                <span className="text-amber-200/80 text-sm">({parts.join(" • ")})</span>
+            )}
+        </div>
+    );
+}
+
+
+// CSS-based particle background
+function ParticleBackground() {
+    const particlesRef = useRef(null);
+
+    useEffect(() => {
+        if (particlesRef.current) {
+            const particles = particlesRef.current;
+            const count = 150;
+
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
