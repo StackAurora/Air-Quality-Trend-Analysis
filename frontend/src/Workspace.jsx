@@ -81,3 +81,45 @@ function ParticleBackground() {
 
             for (let i = 0; i < count; i++) {
                 const particle = document.createElement('div');
+                particle.className = 'absolute rounded-full bg-white';
+                particle.style.width = `${Math.random() * 2 + 1}px`;
+                particle.style.height = particle.style.width;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.opacity = `${Math.random() * 0.5 + 0.1}`;
+                particle.style.animation = `float ${Math.random() * 20 + 10}s infinite ease-in-out`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                particles.appendChild(particle);
+            }
+        }
+    }, []);
+
+    return <div ref={particlesRef} className="fixed inset-0 -z-10 overflow-hidden" />;
+}
+
+function AuroraBackground() {
+    const color = useMotionValue(COLORS_TOP[0]);
+
+    useEffect(() => {
+        animate(color, COLORS_TOP, {
+            ease: "easeInOut",
+            duration: 10,
+            repeat: Infinity,
+            repeatType: "mirror",
+        });
+    }, [color]);
+
+    const backgroundImage = useMotionTemplate`radial-gradient(125% 125% at 50% 0%, #020617 50%, ${color})`;
+
+    return (
+        <motion.div
+            className="fixed inset-0 -z-10"
+            style={{ backgroundImage }}
+        >
+            <ParticleBackground />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-gray-950/80 to-gray-950" />
+        </motion.div>
+    );
+}
+
+function FloatingNav({ activeTab, setActiveTab, userPlan }) {
