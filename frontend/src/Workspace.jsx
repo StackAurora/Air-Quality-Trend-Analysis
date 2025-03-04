@@ -247,3 +247,45 @@ function GlassPanel({ title, children, right, index }) {
         }
     }, [index]);
 
+    return (
+        <motion.section
+            ref={panelRef}
+            className="w-full bg-gray-900/40 backdrop-blur-xl rounded-2xl border border-gray-700/30 shadow-2xl hover:border-gray-600/50 transition-all duration-300"
+            whileHover={{ y: -2 }}
+        >
+            <div className="px-6 py-5 border-b border-gray-700/30 flex items-center justify-between">
+                <h2 className="font-semibold text-white flex items-center gap-3">
+                    <div className="w-2 h-2 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full"></div>
+                    {title}
+                </h2>
+                {right && <div className="flex items-center gap-2">{right}</div>}
+            </div>
+            <div className="p-6">{children}</div>
+        </motion.section>
+    );
+}
+
+function GlowyKpi({ label, value, sub, trend }) {
+    const kpiRef = useRef(null);
+
+    useEffect(() => {
+        if (kpiRef.current) {
+            gsap.fromTo(kpiRef.current,
+                { scale: 0.8, opacity: 0 },
+                { scale: 1, opacity: 1, duration: 0.6, ease: "elastic.out(1, 0.5)" }
+            );
+        }
+    }, [value]);
+
+    return (
+        <motion.div
+            ref={kpiRef}
+            className="p-5 rounded-xl border border-gray-700/50 bg-gradient-to-br from-gray-800/50 to-gray-900/50 hover:from-gray-700/50 hover:to-gray-800/50 transition-all duration-300 group backdrop-blur-sm"
+            whileHover={{ scale: 1.02 }}
+        >
+            <div className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">{label}</div>
+            <div className="text-2xl font-bold text-white mb-1">{value}</div>
+            {sub && <div className="text-xs text-gray-500 mt-1">{sub}</div>}
+            {trend && (
+                <div className={`text-xs font-medium mt-2 ${
+                    trend > 0 ? "text-red-400" : "text-green-400"
