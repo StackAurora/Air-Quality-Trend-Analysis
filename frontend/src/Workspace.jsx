@@ -330,3 +330,45 @@ function AuroraButton({ children, onClick, disabled, variant = "primary", loadin
             whileHover={{ scale: disabled ? 1 : 1.05 }}
             whileTap={{ scale: disabled ? 1 : 0.95 }}
         >
+            {loading ? (
+                <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Loading...
+                </div>
+            ) : (
+                children
+            )}
+        </motion.button>
+    );
+}
+
+function DarkInputField({ label, value, onChange, type = "text", placeholder, className }) {
+    return (
+        <div className={className}>
+            <label className="text-xs font-medium text-gray-400 mb-2 block">{label}</label>
+            <input
+                type={type}
+                className="w-full px-4 py-3 border border-gray-700 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200 bg-gray-800/50 text-white placeholder-gray-500"
+                value={value}
+                onChange={onChange}
+                placeholder={placeholder}
+            />
+        </div>
+    );
+}
+
+function ModelDropdown({ selectedModel, setSelectedModel }) {
+    const [isOpen, setIsOpen] = useState(false);
+    
+    const models = [
+        { value: 'sarimax', label: 'SARIMAX (Fast, Lightweight)' },
+        { value: 'prophet', label: 'Prophet (Heavy, Powerful)' }
+    ];
+    
+    const selectedModelData = models.find(model => model.value === selectedModel);
+    
+    return (
+        <div className="relative">
+            <label className="text-xs font-medium text-gray-400 mb-2 block">Choose Model</label>
+            <div className="relative">
+                <button
