@@ -206,3 +206,44 @@ function FloatingNav({ activeTab, setActiveTab, userPlan }) {
                                         animate={{ 
                                             scale: isActive ? 1.1 : 1,
                                             rotate: isActive ? 5 : 0
+                                        }}
+                                        transition={{ 
+                                            duration: 0.3, 
+                                            ease: [0.25, 0.46, 0.45, 0.94]
+                                        }}
+                                    >
+                                        <Icon />
+                                    </motion.div>
+                                    <motion.span
+                                        animate={{ 
+                                            fontWeight: isActive ? 600 : 500
+                                        }}
+                                        transition={{ 
+                                            duration: 0.3, 
+                                            ease: [0.25, 0.46, 0.45, 0.94]
+                                        }}
+                                    >
+                                        {tab.label}
+                                    </motion.span>
+                                </div>
+                            </motion.button>
+                        );
+                    })}
+                </div>
+            </div>
+        </motion.nav>
+    );
+}
+
+function GlassPanel({ title, children, right, index }) {
+    const panelRef = useRef(null);
+
+    useEffect(() => {
+        if (panelRef.current) {
+            gsap.fromTo(panelRef.current,
+                { y: 60, opacity: 0, scale: 0.95 },
+                { y: 0, opacity: 1, scale: 1, duration: 0.8, delay: index * 0.15, ease: "back.out(1.2)" }
+            );
+        }
+    }, [index]);
+
