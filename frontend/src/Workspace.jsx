@@ -413,3 +413,45 @@ function ModelDropdown({ selectedModel, setSelectedModel }) {
                                     {model.label}
                                 </button>
                             ))}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
+        </div>
+    );
+}
+
+function ChatInterface({ prompt, setPrompt, plan, agentOut, agentLoading, doAgentPlan, doAgentExecute }) {
+    const messagesEndRef = useRef(null);
+
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    useEffect(() => {
+        scrollToBottom();
+    }, [agentOut, plan]);
+
+    // ——— Helpers to validate planner output ———
+    const isNonEmptyStr = (v) => typeof v === 'string' && v.trim().length > 0
+    const isActionableStep = (s) => !!s && (isNonEmptyStr(s.name) || isNonEmptyStr(s.tool))
+
+    // Derive actionable steps *safely*
+    const rawSteps = Array.isArray(plan?.plan) ? plan.plan.filter(Boolean) : []
+    const actionableSteps = rawSteps.filter(isActionableStep)
+
+    // Decide what to show
+    const shouldShowPlanned = !plan?.irrelevant && actionableSteps.length > 0
+    const shouldShowIrrelevant =
+        plan && isNonEmptyStr(prompt) && (
+            plan.irrelevant ||
+            (Array.isArray(plan.plan) && plan.plan.length > 0 && actionableSteps.length === 0) ||
+            (!Array.isArray(plan.plan) && !agentLoading)
+        )
+
+    return (
+        <div className="flex flex-col h-[500px]">
+            <div className="flex-1 overflow-y-auto space-y-4 mb-4">
+                {/* User Message */}
+                <div className="flex justify-end">
+                    <div className="bg-gradient-to-r from-cyan-500/20 to-purple-600/20 border border-cyan-500/30 rounded-2xl p-4 max-w-[80%]">
