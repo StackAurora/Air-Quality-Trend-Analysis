@@ -372,3 +372,44 @@ function ModelDropdown({ selectedModel, setSelectedModel }) {
             <label className="text-xs font-medium text-gray-400 mb-2 block">Choose Model</label>
             <div className="relative">
                 <button
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="w-full px-4 py-3 border border-gray-700 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all duration-200 bg-gray-800/50 text-white text-left flex items-center justify-between hover:bg-gray-700/50"
+                >
+                    <span className="text-sm">{selectedModelData?.label}</span>
+                    <motion.svg
+                        className="w-4 h-4 text-gray-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={{ duration: 0.2 }}
+                    >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </motion.svg>
+                </button>
+                
+                <AnimatePresence>
+                    {isOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                            transition={{ duration: 0.2 }}
+                            className="absolute top-full left-0 right-0 mt-1 bg-gray-800/90 backdrop-blur-xl border border-gray-700 rounded-xl shadow-2xl z-50 overflow-hidden"
+                        >
+                            {models.map((model) => (
+                                <button
+                                    key={model.value}
+                                    onClick={() => {
+                                        setSelectedModel(model.value);
+                                        setIsOpen(false);
+                                    }}
+                                    className={`w-full px-4 py-3 text-left text-sm transition-all duration-200 hover:bg-gray-700/50 ${
+                                        selectedModel === model.value 
+                                            ? 'text-cyan-400 bg-cyan-500/10' 
+                                            : 'text-gray-300'
+                                    }`}
+                                >
+                                    {model.label}
+                                </button>
+                            ))}
