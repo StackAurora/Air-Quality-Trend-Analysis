@@ -455,3 +455,44 @@ function ChatInterface({ prompt, setPrompt, plan, agentOut, agentLoading, doAgen
                 {/* User Message */}
                 <div className="flex justify-end">
                     <div className="bg-gradient-to-r from-cyan-500/20 to-purple-600/20 border border-cyan-500/30 rounded-2xl p-4 max-w-[80%]">
+                        <div className="text-white">{prompt}</div>
+                    </div>
+                </div>
+
+                {/* AI Response */}
+                {agentOut?.answer && (
+                    <div className="flex justify-start">
+                        <div className="bg-gray-800/50 border border-gray-700 rounded-2xl p-4 max-w-[80%]">
+                            <div className="text-gray-200 whitespace-pre-wrap">{agentOut.answer}</div>
+                        </div>
+                    </div>
+                )}
+
+                {agentOut?.final?.byCity && (
+                    <div className="flex justify-start">
+                        <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 max-w-[80%] text-emerald-200 text-sm">
+                            <div className="font-semibold mb-1">Execution Result</div>
+                            {agentOut.final.summary && (
+                                <div>
+                                    {Object.entries(agentOut.final.summary).map(([c, s]) => (
+                                        <div key={c} className="flex items-center justify-between">
+                                            <span>{c}</span>
+                                            <span>{fmtPM(s.mean_yhat)}</span>
+                                        </div>
+                                    ))}
+                                    <div className="mt-2">Best: <b>{agentOut.final.best}</b> • Worst: <b>{agentOut.final.worst}</b></div>
+                                </div>
+                            )}
+                            {!agentOut.final.summary && agentOut.final.days && (
+                                <div>Compared cities for last {agentOut.final.days} days. Best: <b>{agentOut.final.best}</b> • Worst: <b>{agentOut.final.worst}</b></div>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {/* Planned Steps */}
+                {shouldShowPlanned && (
+                    <div className="flex justify-start">
+                        <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 max-w-[80%]">
+                            <div className="text-amber-200 text-sm">
+                                <div className="font-semibold mb-2">Planned Steps</div>
