@@ -496,3 +496,45 @@ function ChatInterface({ prompt, setPrompt, plan, agentOut, agentLoading, doAgen
                         <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 max-w-[80%]">
                             <div className="text-amber-200 text-sm">
                                 <div className="font-semibold mb-2">Planned Steps</div>
+                                <div className="space-y-1">
+                                    {actionableSteps.map((s, i) => prettyStep(s, i))}
+                                </div>
+                                {plan?.notes && plan.notes.includes("Unsupported:") && (
+                                    <div className="mt-3 pt-2 border-t border-amber-500/20">
+                                        <div className="text-xs text-amber-300/80">
+                                            <div className="font-medium mb-1">Why only partial plan?</div>
+                                            <div>{plan.notes}</div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Irrelevant Input Warning */}
+                {shouldShowIrrelevant && (
+                    <div className="flex justify-start">
+                        <div className="bg-orange-500/10 border border-orange-500/30 rounded-2xl p-4 max-w-[80%]">
+                            <div className="text-orange-200 text-sm">
+                                <div className="font-semibold mb-2">⚠️ Irrelevant Input</div>
+                                {plan?.reason && <div className="mb-2">{plan.reason}</div>}
+                                <div>Try:</div>
+                                <ul className="list-disc ml-5 mt-1">
+                                    <li>"Compare Colombo, Kandy last 7 days"</li>
+                                    <li>"Forecast Panadura next 3 days (window 7)"</li>
+                                    <li>"Scrape & aggregate Galle 2 days"</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Error Message */}
+                {(plan?.error || agentOut?.error) && (
+                    <div className="flex justify-start">
+                        <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-4 max-w-[80%]">
+                            <div className="text-red-200">{plan?.error || agentOut?.error}</div>
+                        </div>
+                    </div>
+                )}
