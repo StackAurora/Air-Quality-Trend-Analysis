@@ -621,3 +621,44 @@ const styles = `
 }
 `;
 
+export default function Workspace() {
+    const navigate = useNavigate();
+    const { user } = useAuth();
+    const [activeTab, setActiveTab] = useState('data');
+    const [hz, setHz] = useState(null);
+
+    // Define plan-based tab access
+    const getAvailableTabs = (plan) => {
+        const planTabs = {
+            'free': ['data'],
+            'pro': ['data', 'compare', 'forecast'],
+            'enterprise': ['data', 'compare', 'forecast', 'assistant']
+        };
+        return planTabs[plan?.toLowerCase()] || planTabs['free'];
+    };
+
+    // Ensure active tab is valid for user's plan
+    useEffect(() => {
+        const availableTabs = getAvailableTabs(user?.plan);
+        if (!availableTabs.includes(activeTab)) {
+            setActiveTab('data'); // Default to data collection if current tab is not available
+        }
+    }, [user?.plan, activeTab]);
+
+    // Data Collection
+    const [city, setCity] = useState("Colombo");
+    const [days, setDays] = useState(7);
+    const [scrapeRes, setScrapeRes] = useState(null);
+    const [scrapeLoading, setScrapeLoading] = useState(false);
+    const [scrapeChartData, setScrapeChartData] = useState([]);
+
+    // Comparison
+    const [cmpInput, setCmpInput] = useState("Colombo,Kandy");
+    const [cmpDays, setCmpDays] = useState(7);
+    const [cmpRes, setCmpRes] = useState(null);
+    const [cmpLoading, setCmpLoading] = useState(false);
+    const [cmpChartData, setCmpChartData] = useState({});
+    const [cmpCombined, setCmpCombined] = useState(false);
+
+    // Forecast
+    const [fcInput, setFcInput] = useState("Colombo,Kandy");
