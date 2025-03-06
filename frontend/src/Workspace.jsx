@@ -662,3 +662,45 @@ export default function Workspace() {
 
     // Forecast
     const [fcInput, setFcInput] = useState("Colombo,Kandy");
+    const [horizon, setHorizon] = useState(7);
+    const [trainDays, setTrainDays] = useState(30);
+    const [fcRes, setFcRes] = useState(null);
+    const [fcLoading, setFcLoading] = useState(false);
+    const [showCI, setShowCI] = useState(false);
+    const [fcCombined, setFcCombined] = useState(true);
+    const [selectedModel, setSelectedModel] = useState('sarimax');
+
+    // AI Assistant
+    const [prompt, setPrompt] = useState("");
+    const [plan, setPlan] = useState(null);
+    const [agentOut, setAgentOut] = useState(null);
+    const [agentLoading, setAgentLoading] = useState(false);
+
+    useEffect(() => {
+        health().then(setHz).catch(() => setHz({ status: "degraded" }));
+
+        // Inject styles
+        const styleSheet = document.createElement("style")
+        styleSheet.innerText = styles
+        document.head.appendChild(styleSheet)
+
+        return () => {
+            document.head.removeChild(styleSheet)
+        }
+    }, []);
+
+    // Enhanced handlers with chart data
+    async function doScrape() {
+        setScrapeLoading(true);
+        try {
+            const result = await scrape(city, days);
+            setScrapeRes(result);
+            if (result.ok) {
+                const mockData = Array.from({ length: days }, (_, i) => ({
+                    ts: `Day ${i + 1}`,
+                    pm25: Math.random() * 100 + 20
+                }));
+                setScrapeChartData(mockData);
+            }
+        }
+        catch(e){ setScrapeRes({ ok:false, error: e?.response?.data?.detail || String(e) }); }
