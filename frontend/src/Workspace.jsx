@@ -870,3 +870,44 @@ export default function Workspace() {
                 setActiveTab("forecast");
             }
             // Multiple individual forecast_city results (combine them)
+            else if (rForecastCities.length > 0) {
+                const byCity = {};
+                const summary = {};
+                
+                rForecastCities.forEach(fc => {
+                    const fr = fc.result;
+                    byCity[fr.city] = fr.series.map(s => ({
+                        ts: s.ts, yhat: s.yhat, yhat_lower: s.yhat_lower, yhat_upper: s.yhat_upper
+                    }));
+                    const mean = fr.series.reduce((a,b)=>a+b.yhat,0)/fr.series.length;
+                    summary[fr.city] = { n_points: fr.series.length, mean_yhat: mean };
+                });
+                
+                // Find best/worst
+                const valid = Object.entries(summary).filter(([_, s]) => s.mean_yhat !== null);
+                const best = valid.length > 0 ? valid.reduce((a, b) => a[1].mean_yhat < b[1].mean_yhat ? a : b)[0] : null;
+                const worst = valid.length > 0 ? valid.reduce((a, b) => a[1].mean_yhat > b[1].mean_yhat ? a : b)[0] : null;
+                
+                setFcRes({ byCity, summary, best, worst });
+            }
+            // Single-city forecast (wrap to multi shape)
+            else if (rForecastCity?.result) {
+                const fr = rForecastCity.result;
+                const byCity = {
+                    [fr.city]: fr.series.map(s => ({
+                        ts: s.ts, yhat: s.yhat, yhat_lower: s.yhat_lower, yhat_upper: s.yhat_upper
+                    }))
+                };
+                const mean = fr.series.reduce((a,b)=>a+b.yhat,0)/fr.series.length;
+                const summary = { [fr.city]: { n_points: fr.series.length, mean_yhat: mean } };
+                setFcRes({ byCity, summary, best: fr.city, worst: fr.city });
+                setActiveTab("forecast");
+            }
+
+            // Scrape
+            if (rScrape?.result && !rForecastMulti?.result && !rForecastCity?.result && rForecastCities.length === 0 && !rCompare?.result) {
+                const s = rScrape.result;
+                setCity(s.city);
+                setDays(s.days ?? 7);
+                setScrapeRes({ ok: true, city: s.city, lat: s.lat, lon: s.lon, inserted: s.inserted });
+                const mockData = Array.from({ length: s.days ?? 7 }, (_, i) => ({ ts:`Day ${i+1}`, pm25: Math.random()*100+20 }));
