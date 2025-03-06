@@ -745,3 +745,45 @@ export default function Workspace() {
             const cities = fcInput.split(",").map(s => s.trim()).filter(Boolean);
             console.log('📡 Backend forecast API call for cities:', cities);
             const apiResponse = await forecastMulti(cities, horizon, trainDays, true);
+            console.log('📡 Backend forecast response structure:');
+            console.log('   Response keys:', Object.keys(apiResponse || {}));
+            if (apiResponse?.byCity) {
+                Object.keys(apiResponse.byCity).forEach(city => {
+                    const cityData = apiResponse.byCity[city];
+                    console.log(`   ${city} forecast points:`, cityData?.forecast_data?.length);
+                    console.log(`   ${city} first few values:`, cityData?.forecast_data?.slice(0, 3));
+                    console.log(`   ${city} data structure:`, cityData);
+                });
+            }
+            setFcRes(apiResponse);
+        } catch(e){ setFcRes({ ok:false, error: e?.response?.data?.detail || String(e) }); }
+        finally{ setFcLoading(false); }
+    }
+
+    async function doAgentPlan() {
+        setAgentLoading(true);
+        try {
+            const p = await agentPlan(prompt);
+            setPlan(p);
+
+            // --- Autofill inputs from plan ---
+            if (Array.isArray(p?.plan)) {
+                // compare_cities
+                const cmp = p.plan.find(s => s.name === "compare_cities");
+                if (cmp?.arguments) {
+                    if (Array.isArray(cmp.arguments.cities)) {
+                        setCmpInput(cmp.arguments.cities.join(","));
+                    }
+                    if (typeof cmp.arguments.days === "number") {
+                        setCmpDays(cmp.arguments.days);
+                    }
+                }
+                // forecast_multi
+                const fcm = p.plan.find(s => s.name === "forecast_multi");
+                if (fcm?.arguments) {
+                    if (Array.isArray(fcm.arguments.cities)) {
+                        setFcInput(fcm.arguments.cities.join(","));
+                    }
+                    if (typeof fcm.arguments.horizonDays === "number") {
+                        setHorizon(fcm.arguments.horizonDays);
+                    }
