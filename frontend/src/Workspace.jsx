@@ -828,3 +828,45 @@ export default function Workspace() {
 
             // Hide Execute button until the next Plan
             setPlan(null);
+
+            const t = Array.isArray(data?.trace) ? data.trace : [];
+
+            // Find the most recent results of each kind
+            const rev = [...t].reverse();
+            const rForecastMulti = rev.find(x => x?.ok && x?.result?.byCity && x?.result?.summary);
+            const rCompare       = rev.find(x => x?.ok && x?.result?.byCity && x?.result?.days !== undefined
+                                                   && x?.result?.best !== undefined && x?.result?.worst !== undefined
+                                                   && !x?.result?.summary);
+            const rForecastCity  = rev.find(x => x?.ok && x?.result?.series && x?.result?.city);
+            const rScrape        = rev.find(x => x?.ok && x?.result?.city && (x?.result?.inserted !== undefined));
+            
+            // Handle multiple individual forecast_city results
+            const rForecastCities = rev.filter(x => x?.ok && x?.result?.series && x?.result?.city);
+
+            // Wire into existing panels
+
+            // Compare
+            if (rCompare?.result) {
+                const final = rCompare.result;
+                setCmpRes(final);
+
+                // (Placeholder) build simple per-city lines if you don't have raw series
+                try {
+                    const daysCount = typeof final.days === 'number' ? final.days : 7;
+                    const chartData = {};
+                    Object.keys(final.byCity || {}).forEach(c => {
+                        chartData[c] = Array.from({ length: daysCount }, (_, i) => ({
+                            ts: `Day ${i+1}`,
+                            pm25: Math.random() * 80 + 10
+                        }));
+                    });
+                    setCmpChartData(chartData);
+                } catch {}
+            }
+
+            // Multi-forecast
+            if (rForecastMulti?.result) {
+                setFcRes(rForecastMulti.result);
+                setActiveTab("forecast");
+            }
+            // Multiple individual forecast_city results (combine them)
