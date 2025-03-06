@@ -579,3 +579,45 @@ function DataChart({ data, title }) {
         <div className="h-[300px] w-full mt-6 bg-gray-900/50 rounded-2xl p-4 border border-gray-700/30">
             <h4 className="text-white mb-4 font-medium">{title}</h4>
             <ResponsiveContainer width="100%" height="90%">
+                <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <XAxis
+                        dataKey="ts"
+                        tick={{ fontSize: 11, fill: "#9CA3AF" }}
+                        axisLine={false}
+                    />
+                    <YAxis
+                        tick={{ fontSize: 11, fill: "#9CA3AF" }}
+                        axisLine={false}
+                    />
+                    <YAxis
+                        tick={{ fontSize: 11, fill: "#9CA3AF" }}
+                        axisLine={false}
+                        tickFormatter={(v)=>`${v} µg/m³`}
+                    />
+                    <Tooltip
+                        contentStyle={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '12px', color: '#F9FAFB' }}
+                        formatter={(value, name) => [`${value} µg/m³`, name]}
+                    />
+                    <Line
+                        type="monotone"
+                        dataKey="pm25"
+                        stroke="#10B981"
+                        strokeWidth={3}
+                        dot={false}
+                        activeDot={{ r: 6, strokeWidth: 0 }}
+                    />
+                </LineChart>
+            </ResponsiveContainer>
+        </div>
+    );
+}
+
+// Add CSS animations for particles
+const styles = `
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+}
+`;
+
