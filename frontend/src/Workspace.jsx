@@ -787,3 +787,44 @@ export default function Workspace() {
                     if (typeof fcm.arguments.horizonDays === "number") {
                         setHorizon(fcm.arguments.horizonDays);
                     }
+                    if (typeof fcm.arguments.trainDays === "number") {
+                        setTrainDays(fcm.arguments.trainDays);
+                    }
+                }
+                // single-city forecast fallback
+                const fcs = p.plan.find(s => s.name === "forecast_city");
+                if (fcs?.arguments?.city) {
+                    setFcInput(fcs.arguments.city);
+                    if (typeof fcs.arguments.horizonDays === "number") {
+                        setHorizon(fcs.arguments.horizonDays);
+                    }
+                    if (typeof fcs.arguments.trainDays === "number") {
+                        setTrainDays(fcs.arguments.trainDays);
+                    }
+                }
+                // scrape_city: also prefill the Data tab (city + days)
+                const sc = p.plan.find(s => s.name === "scrape_city");
+                if (sc?.arguments) {
+                    if (sc.arguments.city) setCity(sc.arguments.city);
+                    if (typeof sc.arguments.days === "number") setDays(sc.arguments.days);
+                    // if no compare step, use scrape values to help compare inputs
+                    if (!cmp && sc.arguments.city) setCmpInput(sc.arguments.city);
+                    if (!cmp && typeof sc.arguments.days === "number") setCmpDays(sc.arguments.days);
+                }
+            }
+        } catch (e) {
+            setPlan({ error: e?.response?.data?.detail || String(e) });
+        } finally {
+            setAgentLoading(false);
+        }
+    }
+
+    async function doAgentExecute() {
+        setAgentLoading(true);
+        try {
+            const data = plan?.plan ? await agentExecute({ plan: plan.plan })
+                : await agentExecute({ prompt });
+            setAgentOut(data);
+
+            // Hide Execute button until the next Plan
+            setPlan(null);
