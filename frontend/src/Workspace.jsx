@@ -538,3 +538,44 @@ function ChatInterface({ prompt, setPrompt, plan, agentOut, agentLoading, doAgen
                         </div>
                     </div>
                 )}
+
+                <div ref={messagesEndRef} />
+            </div>
+
+            <div className="flex gap-3">
+                <DarkInputField
+                    label="Ask about air quality data"
+                    value={prompt}
+                    onChange={e => setPrompt(e.target.value)}
+                    className="flex-1"
+                    placeholder="Ask about air quality data (e.g., Compare Colombo and Kandy last 7 days)..."
+                />
+                <div className="flex gap-2">
+                    <AuroraButton onClick={doAgentPlan} loading={agentLoading}>
+                        Plan
+                    </AuroraButton>
+
+                    {plan?.plan?.length > 0 && !plan?.irrelevant && (
+                        <AuroraButton onClick={doAgentExecute} loading={agentLoading} variant="success">
+                            Execute
+                        </AuroraButton>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function DataChart({ data, title }) {
+    if (!data || !Array.isArray(data) || data.length === 0) return null;
+
+    const chartData = data.map(item => ({
+        ts: item.ts,
+        pm25: item.pm25,
+        ...item
+    }));
+
+    return (
+        <div className="h-[300px] w-full mt-6 bg-gray-900/50 rounded-2xl p-4 border border-gray-700/30">
+            <h4 className="text-white mb-4 font-medium">{title}</h4>
+            <ResponsiveContainer width="100%" height="90%">
