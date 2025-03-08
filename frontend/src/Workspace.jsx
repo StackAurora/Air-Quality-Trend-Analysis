@@ -911,3 +911,45 @@ export default function Workspace() {
                 setDays(s.days ?? 7);
                 setScrapeRes({ ok: true, city: s.city, lat: s.lat, lon: s.lon, inserted: s.inserted });
                 const mockData = Array.from({ length: s.days ?? 7 }, (_, i) => ({ ts:`Day ${i+1}`, pm25: Math.random()*100+20 }));
+                setScrapeChartData(mockData);
+                setActiveTab("data");
+            }
+
+            // Fallback to server 'final' if nothing matched above
+            const final = data?.final;
+            if (final && !rForecastMulti && !rForecastCity && rForecastCities.length === 0 && !rCompare) {
+                if (final.byCity && final.summary) setFcRes(final);
+                if (final.byCity && final.days !== undefined && final.best !== undefined && final.worst !== undefined && !final.summary) {
+                    setCmpRes(final);
+                }
+                if (final.series && final.city) {
+                    const byCity = { [final.city]: final.series.map(s => ({ ts: s.ts, yhat:s.yhat, yhat_lower:s.yhat, yhat_upper:s.yhat_upper })) };
+                    const mean = final.series.reduce((a,b)=>a+b.yhat,0)/final.series.length;
+                    setFcRes({ byCity, summary: { [final.city]: { n_points: final.series.length, mean_yhat: mean } }, best: final.city, worst: final.city });
+                }
+            }
+
+        } catch (e) {
+            setAgentOut({ error: e?.response?.data?.detail || String(e) });
+        } finally {
+            setAgentLoading(false);
+        }
+    }
+
+    const forecastChartData = useMemo(() => {
+        if (!fcRes?.byCity) return [];
+        const rows = {};
+        for (const [city, series] of Object.entries(fcRes.byCity)) {
+            const arr = Array.isArray(series) ? series : [];
+            arr.forEach(p => {
+                const key = p.ts;
+                rows[key] = rows[key] || { ts: key };
+
+                const y = Number(p.yhat ?? p.y);
+                const loRaw = Number(p.yhat_lower ?? p.lower ?? y);
+                const hiRaw = Number(p.yhat_upper ?? p.upper ?? y);
+
+                const lo = Math.max(0, loRaw);
+                const hi = Math.max(lo, hiRaw);
+
+                rows[key][city] = y;
