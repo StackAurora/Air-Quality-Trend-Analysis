@@ -1036,3 +1036,44 @@ export default function Workspace() {
                         setDays={setDays}
                         doScrape={doScrape}
                         scrapeLoading={scrapeLoading}
+                        scrapeRes={scrapeRes}
+                        scrapeChartData={scrapeChartData}
+                        userPlan={user?.plan}
+                    />
+                )}
+
+                {/* City Comparison Tab */}
+                {activeTab === 'compare' && (user?.plan?.toLowerCase() === 'pro' || user?.plan?.toLowerCase() === 'enterprise') && (
+                    <ComparisonTab
+                        cmpInput={cmpInput}
+                        setCmpInput={setCmpInput}
+                        cmpDays={cmpDays}
+                        setCmpDays={setCmpDays}
+                        doCompare={doCompare}
+                        cmpLoading={cmpLoading}
+                        cmpRes={cmpRes}
+                        cmpChartData={cmpChartData}
+                        cmpCombined={cmpCombined}
+                        setCmpCombined={setCmpCombined}
+                        cmpCombinedData={cmpCombinedData}
+                        cmpCities={cmpCities}
+                        agentOut={agentOut}
+                        userPlan={user?.plan}
+                    />
+                )}
+
+                {/* Forecast Tab */}
+                {activeTab === 'forecast' && (user?.plan?.toLowerCase() === 'pro' || user?.plan?.toLowerCase() === 'enterprise') && (
+                    <ForecastTab
+                        fcInput={fcInput}
+                        setFcInput={setFcInput}
+                        horizon={horizon}
+                        setHorizon={setHorizon}
+                        trainDays={trainDays}
+                        setTrainDays={setTrainDays}
+                        doForecast={doForecast}
+                        fcLoading={fcLoading}
+                        fcRes={fcRes}
+                        forecastChartData={forecastChartData}
+                        forecastCities={forecastCities}
+                        showCI={showCI}
