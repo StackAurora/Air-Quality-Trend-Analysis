@@ -1077,3 +1077,45 @@ export default function Workspace() {
                         forecastChartData={forecastChartData}
                         forecastCities={forecastCities}
                         showCI={showCI}
+                        setShowCI={setShowCI}
+                        fcCombined={fcCombined}
+                        setFcCombined={setFcCombined}
+                        userPlan={user?.plan}
+                    />
+                )}
+
+                {/* AI Assistant Tab */}
+                {activeTab === 'assistant' && user?.plan?.toLowerCase() === 'enterprise' && (
+                    <GlassPanel title="AI Assistant" index={3}>
+                        <ChatInterface
+                            prompt={prompt}
+                            setPrompt={setPrompt}
+                            plan={plan}
+                            agentOut={agentOut}
+                            agentLoading={agentLoading}
+                            doAgentPlan={doAgentPlan}
+                            doAgentExecute={doAgentExecute}
+                        />
+                    </GlassPanel>
+                )}
+
+                {/* Plan Upgrade Prompt */}
+                {activeTab === 'compare' && !(user?.plan?.toLowerCase() === 'pro' || user?.plan?.toLowerCase() === 'enterprise') && (
+                    <GlassPanel title="City Comparison Analysis" index={1}>
+                        <div className="text-center py-12">
+                            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-r from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                                <BarChartIcon />
+                            </div>
+                            <h3 className="text-xl font-semibold text-white mb-3">Upgrade to Pro Plan</h3>
+                            <p className="text-gray-400 mb-6 max-w-md mx-auto">
+                                City comparison analysis is available with Pro and Enterprise plans. 
+                                Compare PM2.5 levels across multiple cities with interactive visualizations.
+                            </p>
+                            <button className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg font-medium hover:from-purple-600 hover:to-pink-600 transition-all duration-300">
+                                Upgrade to Pro
+                            </button>
+                        </div>
+                    </GlassPanel>
+                )}
+
+                {activeTab === 'forecast' && user?.plan?.toLowerCase() === 'free' && (
