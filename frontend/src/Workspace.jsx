@@ -953,3 +953,44 @@ export default function Workspace() {
                 const hi = Math.max(lo, hiRaw);
 
                 rows[key][city] = y;
+                rows[key][`${city}_lo`] = lo;
+                rows[key][`${city}_hi`] = hi;
+            });
+        }
+        return Object.values(rows).sort((a, b) => a.ts.localeCompare(b.ts));
+    }, [fcRes]);
+
+    const forecastCities = useMemo(() => {
+        if (fcRes?.byCity && typeof fcRes.byCity === 'object') {
+            return Object.keys(fcRes.byCity);
+        }
+        if (!forecastChartData?.length) return [];
+        const sample = forecastChartData[0];
+        return Object.keys(sample).filter(
+            k => k !== 'ts' && !k.endsWith('_hi') && !k.endsWith('_lo')
+        );
+    }, [fcRes, forecastChartData]);
+
+    const cmpCombinedData = useMemo(() => {
+        const cities = Object.keys(cmpChartData || {});
+        if (cities.length === 0) return [];
+        const merged = {};
+        cities.forEach((cityName) => {
+            const series = cmpChartData[cityName] || [];
+            series.forEach((p) => {
+                const key = p.ts;
+                if (!merged[key]) merged[key] = { ts: key };
+                merged[key][cityName] = p.pm25;
+            });
+        });
+        return Object.values(merged).sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
+    }, [cmpChartData]);
+
+    const cmpCities = useMemo(() => Object.keys(cmpChartData || {}), [cmpChartData]);
+
+    return (
+        <div className="w-screen min-h-screen bg-gray-950 text-white relative overflow-x-hidden">
+            <AuroraBackground />
+
+            {/* Header */}
+            <motion.header
