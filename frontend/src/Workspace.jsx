@@ -994,3 +994,45 @@ export default function Workspace() {
 
             {/* Header */}
             <motion.header
+                className="w-full bg-gray-900/80 backdrop-blur-xl sticky top-0 z-50 border-b border-gray-700/50"
+                initial={{ y: -100 }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
+            >
+                <div className="w-full px-6 py-4 flex items-center justify-between">
+                    <button 
+                        onClick={() => navigate('/home')}
+                        className="flex items-center gap-3 hover:opacity-80 transition-opacity duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:ring-offset-2 focus:ring-offset-gray-900 rounded-lg p-1"
+                    >
+                        <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-cyan-500 to-purple-600 flex items-center justify-center">
+                            <CloudIcon />
+                        </div>
+                        <h1 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                            AirSense
+                        </h1>
+                    </button>
+                    <div className="flex items-center gap-4">
+                        <div className="text-sm text-gray-400">
+                            API Status:
+                            <span className={`ml-2 px-3 py-1 rounded-full text-xs font-medium ${
+                                hz?.status === "ok"
+                                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                                    : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                            }`}>
+                                {hz?.status || "…"}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </motion.header>
+
+            <main className="w-full px-6 py-8 space-y-8 max-w-7xl mx-auto min-h-screen pb-32">
+                {/* Data Collection Tab */}
+                {activeTab === 'data' && (
+                    <DataCollectionTab
+                        city={city}
+                        setCity={setCity}
+                        days={days}
+                        setDays={setDays}
+                        doScrape={doScrape}
+                        scrapeLoading={scrapeLoading}
