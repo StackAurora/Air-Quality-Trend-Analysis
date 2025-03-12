@@ -117,3 +117,62 @@ export async function captureChartAsBase64(chartRefOrInstance) {
         console.log(`📦 Found container with selector:`, !!container);
       }
     }
+
+    if (container) {
+      console.log(`📊 Container found, looking for SVG element...`);
+      const svg = container.querySelector('svg');
+      console.log(`🎨 SVG element found:`, !!svg);
+      if (svg) {
+        // Ensure SVG has proper dimensions and viewBox
+        if (!svg.getAttribute('viewBox') && (svg.clientWidth > 0 || svg.clientHeight > 0)) {
+          const width = svg.clientWidth || svg.getAttribute('width') || 800;
+          const height = svg.clientHeight || svg.getAttribute('height') || 400;
+          svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+          console.log(`📐 Set viewBox to: 0 0 ${width} ${height}`);
+        }
+        
+        console.log(`🔄 Converting SVG to PNG...`);
+        const result = await svgElementToPngBase64(svg);
+        console.log(`✅ SVG conversion result:`, !!result);
+        return result;
+      } else {
+        console.log(`❌ No SVG element found in container`);
+      }
+    } else {
+      console.log(`❌ No container found for selector:`, chartRefOrInstance);
+    }
+
+    // Fallback: if a raw SVG element was passed
+    if (refLike instanceof SVGElement) {
+      return await svgElementToPngBase64(refLike);
+    }
+  } catch {}
+
+  return undefined;
+}
+
+// Wait for charts to be fully rendered
+async function waitForChartsToRender(maxWaitTime = 5000) {
+  const startTime = Date.now();
+  
+  while (Date.now() - startTime < maxWaitTime) {
+    // Check if we have any SVG elements in the comparison charts
+    const individualCharts = document.querySelectorAll('#comparison-individual-charts svg');
+    const combinedChart = document.querySelector('#comparison-combined-chart svg');
+    
+    // Check if charts have reasonable dimensions
+    const hasValidCharts = Array.from(individualCharts).some(svg => 
+      svg.clientWidth > 0 && svg.clientHeight > 0
+    ) || (combinedChart && combinedChart.clientWidth > 0 && combinedChart.clientHeight > 0);
+    
+    if (hasValidCharts) {
+      console.log('✅ Charts are ready for capture');
+      return true;
+    }
+    
+    // Wait a bit before checking again
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  
+  console.log('⚠️ Charts may not be fully rendered, proceeding anyway');
+  return false;
