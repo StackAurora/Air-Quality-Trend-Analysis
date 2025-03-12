@@ -176,3 +176,62 @@ async function waitForChartsToRender(maxWaitTime = 5000) {
   
   console.log('⚠️ Charts may not be fully rendered, proceeding anyway');
   return false;
+}
+
+// Collect charts for report depending on mode and refs
+// mode: 'comparison' | 'forecast'
+// cityRefs: map cityName -> ref/selector/container for individual charts
+// combinedRef: ref/selector/container for combined chart
+// showConfidence: ensures capture reflects current CI toggle (we assume caller renders correctly before capture)
+export async function collectChartsForReport({ mode, cityRefs, combinedRef, showConfidence }) {
+  const out = {};
+  console.log('🔍 collectChartsForReport called with:', { mode, cityRefs, combinedRef, showConfidence });
+
+  // Wait for charts to be fully rendered before attempting capture
+  await waitForChartsToRender();
+
+  // Ensure current visible chart already reflects CI toggle; caller is responsible
+  // We only capture what is on-screen now.
+
+  // Combined
+  if (combinedRef) {
+    console.log('📊 Attempting to capture combined chart with ref:', combinedRef);
+    const combined = await captureChartAsBase64(combinedRef);
+    if (combined) {
+      out.combined = combined;
+      console.log('✅ Combined chart captured successfully');
+    } else {
+      console.log('❌ Failed to capture combined chart');
+    }
+  }
+
+  // Individuals
+  if (cityRefs && typeof cityRefs === 'object') {
+    console.log('🏙️ Attempting to capture individual charts for cities:', Object.keys(cityRefs));
+    const entries = Object.entries(cityRefs);
+    const results = await Promise.all(entries.map(async ([cityName, ref]) => {
+      console.log(`📈 Capturing chart for ${cityName} with selector:`, ref);
+      const img = await captureChartAsBase64(ref);
+      if (img) {
+        console.log(`✅ Successfully captured chart for ${cityName}`);
+      } else {
+        console.log(`❌ Failed to capture chart for ${cityName}`);
+      }
+      return [cityName, img];
+    }));
+
+    results.forEach(([cityName, img]) => {
+      if (img) out[cityName] = img;
+    });
+  }
+  
+  console.log('🎯 Final captured charts:', Object.keys(out));
+  return out;
+}
+
+
+
+
+
+
+
