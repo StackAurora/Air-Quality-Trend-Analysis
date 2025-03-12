@@ -58,3 +58,62 @@ function svgElementToPngBase64(svgElement, { backgroundColor = 'transparent', pi
 export async function captureChartAsBase64(chartRefOrInstance) {
   if (!chartRefOrInstance) return undefined;
 
+  try {
+    const refLike = chartRefOrInstance.current ?? chartRefOrInstance;
+
+    // Chart.js instance or chart object exposing toBase64Image
+    if (refLike && typeof refLike.toBase64Image === 'function') {
+      try {
+        const dataUrl = refLike.toBase64Image();
+        if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+          return dataUrl.replace(/^data:image\/png;base64,/, '');
+        }
+      } catch {}
+    }
+
+    // ECharts instance
+    if (refLike && typeof refLike.getDataURL === 'function') {
+      try {
+        const dataUrl = refLike.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: 'transparent' });
+        if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+          return dataUrl.replace(/^data:image\/png;base64,/, '');
+        }
+      } catch {}
+    }
+
+    // Recharts: find descendant SVG and rasterize
+    let container = null;
+    if (refLike instanceof Element) container = refLike;
+    else if (refLike && refLike.container instanceof Element) container = refLike.container;
+
+    if (!container && typeof document !== 'undefined') {
+      if (typeof chartRefOrInstance === 'string') {
+        console.log(`🔍 Looking for element with selector: "${chartRefOrInstance}"`);
+        container = document.querySelector(chartRefOrInstance);
+        
+        // Simplified fallback for combined chart
+        if (!container && chartRefOrInstance.includes('combined')) {
+          container = document.querySelector('#comparison-combined-chart') || document.querySelector('#forecast-combined-chart');
+        }
+        
+        // Simplified fallback for individual charts
+        if (!container && chartRefOrInstance.includes('data-city')) {
+          const cityMatch = chartRefOrInstance.match(/data-city="([^"]+)"/);
+          if (cityMatch) {
+            container = document.querySelector(`[data-city="${cityMatch[1]}"]`);
+          }
+        }
+        
+        // Additional fallback for forecast charts
+        if (!container && chartRefOrInstance.includes('forecast')) {
+          if (chartRefOrInstance.includes('combined')) {
+            container = document.querySelector('#forecast-combined-chart');
+          } else {
+            // Try to find any forecast chart container
+            container = document.querySelector('#forecast-individual-charts');
+          }
+        }
+        
+        console.log(`📦 Found container with selector:`, !!container);
+      }
+    }
